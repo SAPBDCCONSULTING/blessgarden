@@ -1,0 +1,8 @@
+[
+  { "key": "park", "nameEn": "Park", "nameHi": "पार्क", "sortOrder": 1 },
+  { "key": "main-gate", "nameEn": "Main Gate", "nameHi": "मुख्य द्वार", "sortOrder": 2 },
+  { "key": "lane-street", "nameEn": "Lane / Street", "nameHi": "लेन / गली", "sortOrder": 3 },
+  { "key": "water-tank", "nameEn": "Water Tank", "nameHi": "पानी की टंकी", "sortOrder": 4 },
+  { "key": "boundary-wall", "nameEn": "Boundary Wall", "nameHi": "बाउंड्री दीवार", "sortOrder": 5 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 6 }
+]

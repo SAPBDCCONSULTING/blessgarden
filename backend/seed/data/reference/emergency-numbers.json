@@ -1,0 +1,8 @@
+[
+  { "label": "National Emergency", "phone": "112", "description": "All-in-one emergency number", "isNational": true, "sortOrder": 1 },
+  { "label": "Police", "phone": "100", "description": "Police assistance", "isNational": true, "sortOrder": 2 },
+  { "label": "Fire", "phone": "101", "description": "Fire brigade", "isNational": true, "sortOrder": 3 },
+  { "label": "Ambulance", "phone": "102", "description": "Medical emergency", "isNational": true, "sortOrder": 4 },
+  { "label": "Women Helpline", "phone": "1091", "description": "Women in distress", "isNational": true, "sortOrder": 5 },
+  { "label": "Child Helpline", "phone": "1098", "description": "Children in need", "isNational": true, "sortOrder": 6 }
+]

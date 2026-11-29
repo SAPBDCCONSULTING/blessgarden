@@ -1,0 +1,32 @@
+{
+  "name": "blockcircle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BlockCircle — AI-Powered Residential Community Platform (one frontend, one backend, one database)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n db,api,web -c green,yellow,cyan \"npm run dev:db\" \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:db": "docker compose up -d db",
+    "dev:api": "npm run dev -w backend",
+    "dev:web": "npm run dev -w frontend",
+    "dev:stack": "docker compose up --build",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "e2e": "npm run e2e -w frontend",
+    "seed:reference": "npm run seed:reference -w backend",
+    "seed:demo": "npm run seed:demo -w backend",
+    "seed:reset": "npm run seed:reset -w backend",
+    "seed:verify": "npm run seed:verify -w backend",
+    "seed:embed": "npm run seed:embed -w backend",
+    "ai:eval": "npm run ai:eval -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "seedKey": "doc-guidelines-en",
+    "title": "Community Guidelines",
+    "description": "How we live together — the rules every resident agrees to follow.",
+    "categoryKey": "community-guidelines",
+    "visibility": "EVERYONE",
+    "paragraphs": [
+      "BlockCircle is a private, respectful space for our block.",
+      "1. Treat every neighbour with courtesy and dignity.",
+      "2. Keep posts relevant to the community; no spam or personal attacks.",
+      "3. Respect quiet hours between 10:00 PM and 7:00 AM.",
+      "4. Report problems through the Issues section; do not confront neighbours.",
+      "5. Protect privacy — never share another resident's personal details.",
+      "The committee may review reported content. Appeals go through the committee."
+    ]
+  },
+  {
+    "seedKey": "doc-guidelines-hi",
+    "title": "सामुदायिक दिशानिर्देश",
+    "description": "हमारे ब्लॉक के सभी निवासियों के लिए नियम।",
+    "categoryKey": "community-guidelines",
+    "visibility": "EVERYONE",
+    "paragraphs": [
+      "ब्लॉकसर्कल हमारे ब्लॉक के लिए एक निजी और सम्मानजनक स्थान है।",
+      "1. हर पड़ोसी के साथ शिष्टता से पेश आएँ।",
+      "2. पोस्ट समुदाय से जुड़ी रखें; स्पैम या व्यक्तिगत हमले न करें।",
+      "3. रात 10 बजे से सुबह 7 बजे तक शांत रहें।",
+      "4. समस्याएँ Issues अनुभाग में दर्ज करें।",
+      "5. दूसरों की निजी जानकारी कभी साझा न करें।"
+    ]
+  },
+  {
+    "seedKey": "doc-meeting-minutes",
+    "title": "Committee Meeting Minutes — January",
+    "description": "Decisions from the January committee meeting.",
+    "categoryKey": "meeting-minutes",
+    "visibility": "EVERYONE",
+    "paragraphs": [
+      "Meeting held 12 January at the park.",
+      "Decisions: (1) install two new park benches; (2) repaint the main gate by March; (3) revive the monthly senior citizens gathering.",
+      "Action items: Secretary to obtain two quotes for benches; Treasurer to report the budget next meeting."
+    ]
+  },
+  {
+    "seedKey": "doc-financial",
+    "title": "Financial Statement (Q1)",
+    "description": "Committee-only: quarterly financial summary.",
+    "categoryKey": "financial-statements",
+    "visibility": "COMMITTEE_ONLY",
+    "paragraphs": [
+      "Opening balance: ₹84,000.",
+      "Maintenance contributions collected: ₹42,000.",
+      "Security and cleaning expenses: ₹31,500.",
+      "Closing balance: ₹94,500. Full breakdown available on request."
+    ]
+  }
+]

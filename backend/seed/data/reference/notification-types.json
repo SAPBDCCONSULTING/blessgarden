@@ -1,0 +1,15 @@
+[
+  { "key": "announcement.new", "nameEn": "New announcement", "nameHi": "नई घोषणा", "defaultPush": true, "isCritical": false, "sortOrder": 1 },
+  { "key": "announcement.critical", "nameEn": "Critical alert", "nameHi": "महत्वपूर्ण चेतावनी", "defaultPush": true, "defaultSms": true, "isCritical": true, "sortOrder": 2 },
+  { "key": "complaint.status", "nameEn": "Complaint status update", "nameHi": "शिकायत की स्थिति", "defaultPush": true, "sortOrder": 3 },
+  { "key": "complaint.comment", "nameEn": "Complaint reply", "nameHi": "शिकायत का उत्तर", "defaultPush": true, "sortOrder": 4 },
+  { "key": "community.reply", "nameEn": "Reply on your post", "nameHi": "पोस्ट पर उत्तर", "defaultPush": true, "sortOrder": 5 },
+  { "key": "activity.reminder", "nameEn": "Event reminder", "nameHi": "कार्यक्रम अनुस्मारक", "defaultPush": true, "sortOrder": 6 },
+  { "key": "activity.update", "nameEn": "Activity update", "nameHi": "गतिविधि अपडेट", "defaultPush": true, "sortOrder": 7 },
+  { "key": "registration.pending", "nameEn": "New registration", "nameHi": "नया पंजीकरण", "defaultPush": true, "sortOrder": 8 },
+  { "key": "registration.decision", "nameEn": "Registration decision", "nameHi": "पंजीकरण निर्णय", "defaultPush": true, "defaultSms": true, "sortOrder": 9 },
+  { "key": "board.response", "nameEn": "Board listing response", "nameHi": "बोर्ड लिस्टिंग उत्तर", "defaultPush": true, "sortOrder": 10 },
+  { "key": "moderation.update", "nameEn": "Moderation update", "nameHi": "मॉडरेशन अपडेट", "defaultPush": true, "sortOrder": 11 },
+  { "key": "admin.communication", "nameEn": "Committee message", "nameHi": "समिति संदेश", "defaultPush": true, "sortOrder": 12 },
+  { "key": "digest.ready", "nameEn": "Weekly digest", "nameHi": "साप्ताहिक सारांश", "defaultPush": true, "defaultEmail": true, "sortOrder": 13 }
+]

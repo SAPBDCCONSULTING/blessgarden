@@ -1,0 +1,10 @@
+[
+  { "key": "general-discussion", "nameEn": "General Discussion", "nameHi": "सामान्य चर्चा", "sortOrder": 1 },
+  { "key": "recommendations", "nameEn": "Recommendations", "nameHi": "सिफ़ारिशें", "sortOrder": 2 },
+  { "key": "help-needed", "nameEn": "Help Needed", "nameHi": "मदद चाहिए", "sortOrder": 3 },
+  { "key": "help-offered", "nameEn": "Help Offered", "nameHi": "मदद की पेशकश", "sortOrder": 4 },
+  { "key": "lost-and-found", "nameEn": "Lost and Found", "nameHi": "खोया-पाया", "sortOrder": 5 },
+  { "key": "local-information", "nameEn": "Local Information", "nameHi": "स्थानीय जानकारी", "sortOrder": 6 },
+  { "key": "community-suggestions", "nameEn": "Community Suggestions", "nameHi": "सामुदायिक सुझाव", "sortOrder": 7 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 8 }
+]

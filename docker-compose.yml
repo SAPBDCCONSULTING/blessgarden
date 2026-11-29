@@ -1,0 +1,72 @@
+# BlockCircle local development / demo stack.
+# Three services only: database, backend, frontend (BRD section 20.2).
+# The Next.js standalone frontend proxies /api and /health to the backend,
+# so everything works on one origin out of the box.
+#
+#   docker compose up --build
+#     web   -> http://localhost:8080
+#     api   -> http://localhost:4000/api/v1
+#     login -> quick login panel (fixed OTP 123456 also works for seed accounts)
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: blockcircle-db
+    environment:
+      POSTGRES_USER: blockcircle
+      POSTGRES_PASSWORD: blockcircle
+      POSTGRES_DB: blockcircle
+    ports:
+      - "5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blockcircle -d blockcircle"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+    container_name: blockcircle-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      TZ: Asia/Kolkata
+      DATABASE_URL: postgresql://blockcircle:blockcircle@db:5432/blockcircle?schema=public
+      APP_URL: http://localhost:8080
+      API_URL: http://localhost:4000
+      CORS_ORIGIN: http://localhost:8080
+      SESSION_SECRET: change-me-demo-secret
+      OTP_PROVIDER: fixed
+      DEV_FIXED_OTP: "123456"
+      BOOTSTRAP_SUPERADMIN_PHONE: "+919999000001"
+      BOOTSTRAP_SUPERADMIN_NAME: "Super Admin"
+      # On first database startup the backend applies migrations, reference
+      # seed, demo personas and feature content; reruns are idempotent.
+      SEED_PROFILE: demo
+      DEV_QUICK_LOGIN: "true"
+      AI_PROVIDER: mock
+      SMS_DAILY_CAP: "200"
+      LOG_LEVEL: info
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: blockcircle-web
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "8080:3000"
+
+volumes:
+  db-data:

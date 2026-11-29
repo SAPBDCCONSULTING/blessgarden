@@ -1,0 +1,11 @@
+[
+  { "key": "general-notice", "nameEn": "General Notice", "nameHi": "सामान्य सूचना", "sortOrder": 1 },
+  { "key": "maintenance", "nameEn": "Maintenance", "nameHi": "रखरखाव", "sortOrder": 2 },
+  { "key": "water-supply", "nameEn": "Water Supply", "nameHi": "जल आपूर्ति", "sortOrder": 3 },
+  { "key": "electricity", "nameEn": "Electricity", "nameHi": "बिजली", "sortOrder": 4 },
+  { "key": "safety", "nameEn": "Safety", "nameHi": "सुरक्षा", "sortOrder": 5 },
+  { "key": "community-meeting", "nameEn": "Community Meeting", "nameHi": "सामुदायिक बैठक", "sortOrder": 6 },
+  { "key": "park-common-areas", "nameEn": "Park and Common Areas", "nameHi": "पार्क एवं सामान्य क्षेत्र", "sortOrder": 7 },
+  { "key": "events-celebrations", "nameEn": "Events and Celebrations", "nameHi": "कार्यक्रम और उत्सव", "sortOrder": 8 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 9 }
+]

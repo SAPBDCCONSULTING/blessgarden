@@ -1,0 +1,6 @@
+[
+  { "seedKey": "role-resident", "key": "resident", "name": "Resident", "description": "Approved community member", "isProtected": false },
+  { "seedKey": "role-moderator", "key": "moderator", "name": "Moderator", "description": "Reviews reported content and keeps discussions healthy", "isProtected": false },
+  { "seedKey": "role-committee-admin", "key": "committee_admin", "name": "Committee Admin", "description": "Runs the community day to day", "isProtected": false },
+  { "seedKey": "role-super-admin", "key": "super_admin", "name": "Super Admin", "description": "Platform configuration and protected settings", "isProtected": true }
+]

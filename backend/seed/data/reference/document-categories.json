@@ -1,0 +1,10 @@
+[
+  { "key": "community-guidelines", "nameEn": "Community Guidelines", "nameHi": "सामुदायिक दिशानिर्देश", "sortOrder": 1 },
+  { "key": "meeting-minutes", "nameEn": "Meeting Minutes", "nameHi": "बैठक के कार्यवृत्त", "sortOrder": 2 },
+  { "key": "resolutions", "nameEn": "Resolutions", "nameHi": "प्रस्ताव", "sortOrder": 3 },
+  { "key": "emergency-information", "nameEn": "Emergency Information", "nameHi": "आपातकालीन जानकारी", "sortOrder": 4 },
+  { "key": "common-area-information", "nameEn": "Common Area Information", "nameHi": "सामान्य क्षेत्र की जानकारी", "sortOrder": 5 },
+  { "key": "financial-statements", "nameEn": "Financial Statements", "nameHi": "वित्तीय विवरण", "sortOrder": 6 },
+  { "key": "forms", "nameEn": "Forms", "nameHi": "फ़ॉर्म", "sortOrder": 7 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 8 }
+]

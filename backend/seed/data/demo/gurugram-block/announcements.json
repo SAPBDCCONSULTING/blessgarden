@@ -1,0 +1,64 @@
+[
+  {
+    "seedKey": "ann-water-maintenance",
+    "title": "Scheduled water supply interruption — Wednesday morning",
+    "body": "The municipal water supply will be interrupted for maintenance between 10:00 AM and 2:00 PM on Wednesday. Please store water in advance. Tankers will be available at the main gate after 2:00 PM if supply is delayed.",
+    "categoryKey": "water-supply",
+    "status": "PUBLISHED",
+    "publishedOffset": "-1d",
+    "pinned": true,
+    "requiresAcknowledgement": true
+  },
+  {
+    "seedKey": "ann-stray-dogs",
+    "title": "⚠️ Stray dog near the park — please supervise children",
+    "body": "A stray dog has been seen near the park in the evenings. Please supervise children and avoid feeding it inside the premises. The committee has informed the local animal control unit.",
+    "categoryKey": "safety",
+    "status": "PUBLISHED",
+    "publishedOffset": "-3h",
+    "isCritical": false
+  },
+  {
+    "seedKey": "ann-dhbvn-maintenance",
+    "title": "DHBVN power shutdown for line maintenance",
+    "body": "DHBVN has scheduled a 4-hour power shutdown on Saturday from 9:00 AM to 1:00 PM for line maintenance in our sector. Plan battery backups accordingly.",
+    "categoryKey": "electricity",
+    "status": "PUBLISHED",
+    "publishedOffset": "-4h"
+  },
+  {
+    "seedKey": "ann-holi",
+    "title": "Holi celebration in the park — all residents invited",
+    "body": "Join us for a community Holi celebration on Sunday morning in the park. Organic colours and refreshments will be provided. Bring your family!",
+    "categoryKey": "events-celebrations",
+    "status": "PUBLISHED",
+    "publishedOffset": "-1d",
+    "expiresOffset": "+3d"
+  },
+  {
+    "seedKey": "ann-agm",
+    "title": "Notice: Annual community meeting",
+    "body": "The annual community meeting will be held next Saturday at 5:00 PM at the park. Agenda: annual accounts, park maintenance plan and a vote on the new lighting proposal.",
+    "categoryKey": "community-meeting",
+    "status": "SCHEDULED",
+    "scheduledOffset": "+5d",
+    "requiresAcknowledgement": true
+  },
+  {
+    "seedKey": "ann-lane-targeted",
+    "title": "Water tank cleaning — lanes C-30 to C-40",
+    "body": "The overhead water tanks serving houses C-30 to C-40 will be cleaned on Friday. Expect short interruptions of supply in the morning.",
+    "categoryKey": "maintenance",
+    "status": "PUBLISHED",
+    "publishedOffset": "-2d",
+    "audience": { "type": "HOUSEHOLDS", "householdSeedKeys": ["h-c-32"] }
+  },
+  {
+    "seedKey": "ann-air-quality",
+    "title": "GRAP restrictions in effect — limit outdoor burning",
+    "body": "Air quality restrictions (GRAP) are in effect this week. Please avoid leaf burning and minimise dust during construction work.",
+    "categoryKey": "general-notice",
+    "status": "ARCHIVED",
+    "publishedOffset": "-30d"
+  }
+]

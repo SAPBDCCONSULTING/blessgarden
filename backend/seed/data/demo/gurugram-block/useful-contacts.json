@@ -1,0 +1,8 @@
+[
+  { "name": "Rajesh Kumar", "category": "Electrician", "phone": "+919810000001", "notes": "Registered electrician, available evenings", "trustLabel": "VERIFIED_PROVIDER" },
+  { "name": "Santosh Plumber", "category": "Plumber", "phone": "+919810000002", "trustLabel": "COMMUNITY_LISTED" },
+  { "name": "AquaPure RO Service", "category": "RO Service", "phone": "+919810000003", "notes": "Annual AMC available", "trustLabel": "VERIFIED_PROVIDER" },
+  { "name": "CoolFix AC Technician", "category": "AC Technician", "phone": "+919810000004", "trustLabel": "RESIDENT_RECOMMENDED" },
+  { "name": "PestFree Pest Control", "category": "Pest Control", "phone": "+919810000005", "trustLabel": "COMMUNITY_LISTED" },
+  { "name": "Municipal Garbage Collection", "category": "Garbage Collection", "phone": "+911244000000", "notes": "Complaint line for missed pickups", "trustLabel": "VERIFIED_PROVIDER" }
+]

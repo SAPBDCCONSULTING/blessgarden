@@ -1,0 +1,8 @@
+[
+  { "seedKey": "h-c-14", "houseNumber": "C-14", "floor": "Ground Floor" },
+  { "seedKey": "h-c-14-ff", "houseNumber": "C-14", "floor": "First Floor" },
+  { "seedKey": "h-c-21", "houseNumber": "C-21" },
+  { "seedKey": "h-c-32", "houseNumber": "C-32" },
+  { "seedKey": "h-c-45", "houseNumber": "C-45" },
+  { "seedKey": "h-c-57", "houseNumber": "C-57" }
+]

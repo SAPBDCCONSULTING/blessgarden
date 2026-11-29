@@ -1,0 +1,20 @@
+{
+  "complaint_classify": true,
+  "complaint_duplicates": true,
+  "complaint_photo": true,
+  "complaint_priority": true,
+  "complaint_summary": true,
+  "recurring_issues": true,
+  "announcement_draft": true,
+  "translation": true,
+  "assistant_qa": true,
+  "thread_summary": true,
+  "content_flagging": true,
+  "listing_assist": true,
+  "activity_assist": true,
+  "minutes_draft": true,
+  "digest": true,
+  "insights": true,
+  "semantic_search": true,
+  "tone_nudge": true
+}

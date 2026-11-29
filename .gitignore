@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnp/
+
+# builds (generated locally / in Docker; never commit)
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# env & secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+logs/
+
+# testing
+coverage/
+test-results/
+playwright-report/
+.nyc_output
+
+# misc
+.DS_Store
+.idea/
+*.swp
+*.swo
+
+# docker
+.docker/
+
+# unused source (superseded components)
+frontend/components/feature-workspace.tsx
+frontend/components/ui-extra.tsx

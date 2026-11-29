@@ -1,0 +1,28 @@
+{
+  "resident": [
+    "posts.create", "polls.create", "board.create", "board.respond",
+    "complaints.create", "activities.suggest", "activities.rsvp", "park.request", "ai.use"
+  ],
+  "moderator": [
+    "posts.create", "polls.create", "board.create", "board.respond",
+    "complaints.create", "activities.suggest", "activities.rsvp", "park.request", "ai.use",
+    "moderation.act"
+  ],
+  "committee_admin": [
+    "posts.create", "polls.create", "board.create", "board.respond",
+    "complaints.create", "activities.suggest", "activities.rsvp", "park.request", "ai.use",
+    "moderation.act", "moderation.restrictUser",
+    "complaints.viewAll", "complaints.manage", "announcements.publish", "activities.manage",
+    "directory.manage", "documents.manage", "settings.categories.manage",
+    "users.approve", "users.manage", "users.viewDetails", "ai.review", "audit.view"
+  ],
+  "super_admin": [
+    "posts.create", "polls.create", "board.create", "board.respond",
+    "complaints.create", "activities.suggest", "activities.rsvp", "park.request", "ai.use",
+    "moderation.act", "moderation.restrictUser",
+    "complaints.viewAll", "complaints.manage", "announcements.publish", "activities.manage",
+    "directory.manage", "documents.manage", "settings.categories.manage",
+    "users.approve", "users.manage", "users.viewDetails", "ai.review",
+    "audit.view", "audit.admin", "roles.manage", "settings.manage", "ai.manage"
+  ]
+}

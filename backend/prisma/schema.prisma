@@ -1,0 +1,1421 @@
+// ============================================================================
+// BlockCircle — Prisma schema (BRD section 21: database and data model)
+// PostgreSQL is the single store: app data, uploaded files, sessions, the
+// pg-boss job queue and embeddings. Vector columns are declared as
+// Unsupported — vector queries are written as raw SQL in one repository
+// module (src/modules/search/semantic.repository.ts), and the columns and
+// indexes are created by the initial migration (prisma/migrations).
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum AccountStatus {
+  PENDING_APPROVAL
+  INFORMATION_REQUESTED
+  ACTIVE
+  REJECTED
+  DEACTIVATED
+}
+
+enum Language {
+  EN
+  HI
+}
+
+enum UnitFormat {
+  HOUSE_ONLY
+  HOUSE_FLOOR
+}
+
+enum HouseholdRelationship {
+  OWNER
+  TENANT
+  OTHER
+}
+
+// Profile field visibility: EVERYONE = all approved residents,
+// ADMINS_ONLY = committee + super admins, HIDDEN = only the owner.
+enum Visibility {
+  EVERYONE
+  ADMINS_ONLY
+  HIDDEN
+}
+
+enum ContactSharing {
+  EVERYONE
+  APPROVED_RESPONDERS
+  HIDDEN
+}
+
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ReportReason {
+  SPAM
+  ABUSIVE
+  PERSONAL_INFO
+  MISLEADING
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  ACTIONED
+  DISMISSED
+}
+
+enum ReportTargetType {
+  POST
+  COMMENT
+  LISTING
+}
+
+enum ModerationActionType {
+  HIDE
+  REMOVE
+  RESTORE
+  LOCK
+  UNLOCK
+  RESTRICT_USER
+  UNRESTRICT_USER
+  DISMISS_REPORT
+  ESCALATE
+}
+
+enum PollSelection {
+  SINGLE
+  MULTIPLE
+}
+
+enum PollCounting {
+  PER_PERSON
+  PER_HOUSEHOLD
+}
+
+enum PollType {
+  STANDARD
+  COMMITTEE_DECISION
+}
+
+enum PollStatus {
+  OPEN
+  CLOSED
+}
+
+enum PollResultsVisibility {
+  SHOW_ALWAYS
+  AFTER_VOTE
+  AFTER_CLOSE
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AudienceType {
+  ALL
+  HOUSEHOLDS
+  ROLES
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  AWAITING_INFORMATION
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum ComplaintVisibility {
+  PRIVATE
+  COMMUNITY
+}
+
+enum ComplaintUrgency {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ComplaintUpdateType {
+  STATUS_CHANGE
+  ASSIGNMENT
+  INTERNAL_NOTE
+  INFO_REQUEST
+  RESOLUTION
+  SYSTEM
+}
+
+enum ActivityStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum SuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RsvpStatus {
+  GOING
+  CANCELLED
+}
+
+enum ParkRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum ListingType {
+  BUY
+  SELL
+  GIVE_AWAY
+  BORROW
+  LEND
+  LOOKING_FOR
+  HELP_NEEDED
+  HELP_OFFERED
+  SERVICE_RECOMMENDATION
+}
+
+enum ListingStatus {
+  ACTIVE
+  EXPIRED
+  COMPLETED
+  HIDDEN
+  REMOVED
+}
+
+enum TrustLabel {
+  COMMUNITY_LISTED
+  RESIDENT_RECOMMENDED
+  VERIFIED_PROVIDER
+}
+
+enum ContactEntryStatus {
+  PUBLISHED
+  PENDING
+  REJECTED
+}
+
+enum DocumentVisibility {
+  EVERYONE
+  COMMITTEE_ONLY
+}
+
+enum DocumentStatus {
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DigestStatus {
+  DRAFT
+  SENT
+}
+
+enum RegistrationAction {
+  APPROVED
+  REJECTED
+  INFO_REQUESTED
+  DEACTIVATED
+  REACTIVATED
+  RESUBMITTED
+}
+
+enum DataRequestKind {
+  EXPORT
+  DELETE
+}
+
+enum DataRequestStatus {
+  PENDING
+  FULFILLED
+  REJECTED
+}
+
+enum FileKind {
+  IMAGE
+  DOCUMENT
+}
+
+// What a stored file is attached to — used by FileAccessService to enforce
+// per-module download permissions.
+enum FileLinkType {
+  POST
+  COMPLAINT
+  ACTIVITY
+  LISTING
+  DOCUMENT
+  PROFILE
+}
+
+// ---------------------------------------------------------------------------
+// Identity and access
+// ---------------------------------------------------------------------------
+
+model User {
+  id                  String        @id @default(cuid())
+  seedKey             String?       @unique
+  isSeedAccount       Boolean       @default(false)
+  fullName            String
+  phone               String        @unique
+  email               String?       @unique
+  language            Language      @default(EN)
+  uiLargeText         Boolean       @default(false)
+  quietHoursStart     String?
+  quietHoursEnd       String?
+  status              AccountStatus @default(PENDING_APPROVAL)
+  committeeDesignation String?
+  lastLoginAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  profile               ResidentProfile?
+  sessions              Session[]
+  restrictions          UserRestriction[]
+  roles                 Role[]                 @relation("UserRoles")
+  registrations         RegistrationRequest?
+  posts                 CommunityPost[]
+  comments              Comment[]
+  announcements         Announcement[]         @relation("AnnouncementAuthor")
+  complaints            Complaint[]            @relation("ComplaintReporter")
+  complaintComments     ComplaintComment[]     @relation("ComplaintComments")
+  complaintAssignments  ComplaintAssignment[]   @relation("ComplaintAssignee")
+  activities            Activity[]
+  suggestions           ActivitySuggestion[]
+  parkRequests          ParkSlotRequest[]
+  listings              MarketplaceListing[]
+  householdMembers      HouseholdMember[]
+
+  @@index([status])
+  @@index([fullName])
+}
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isAdmin    Boolean   @default(false)
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt DateTime?
+  verifiedAt DateTime?
+
+  @@index([userId, lastSeenAt])
+}
+
+model ConsentRecord {
+  id         String   @id @default(cuid())
+  userId     String
+  kind       String // privacy | guidelines | ai-notice
+  version    String
+  acceptedAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ResidentProfile {
+  id                    String     @id @default(cuid())
+  userId                String     @unique
+  user                  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  intro                 String?
+  designation           String?
+  photoFileId           String?    @unique
+  photoFile             FileObject? @relation("ProfilePhoto", fields: [photoFileId], references: [id])
+  phoneVisibility       Visibility @default(HIDDEN)
+  emailVisibility       Visibility @default(HIDDEN)
+  photoVisibility       Visibility @default(EVERYONE)
+  introVisibility       Visibility @default(EVERYONE)
+  houseVisibility       Visibility @default(EVERYONE)
+  designationVisibility Visibility @default(EVERYONE)
+  showInDirectory       Boolean    @default(true)
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  seedKey      String? @unique
+  key         String   @unique
+  name        String
+  description String?
+  isProtected Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  users       User[]   @relation("UserRoles")
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  description String?
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRestriction {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          String    @default("POSTING_RESTRICTED")
+  reason        String?
+  restrictedById String?
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Households and registration
+// ---------------------------------------------------------------------------
+
+model Household {
+  id                String   @id @default(cuid())
+  seedKey           String?  @unique
+  houseNumber       String
+  floor             String?
+  isVacant          Boolean  @default(false)
+  leaseEndsAt       DateTime?
+  ownerHouseholdId  String?
+  ownerHousehold    Household?         @relation("HouseholdOwner", fields: [ownerHouseholdId], references: [id])
+  tenantHouseholds  Household[]        @relation("HouseholdOwner")
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  members           HouseholdMember[]
+  membershipHistory HouseholdMembershipHistory[]
+  audiences         AnnouncementAudience[]
+  complaintInvolves Complaint[] @relation("ComplaintInvolves")
+  emergencyContact  EmergencyContact?
+
+  @@unique([houseNumber, floor])
+  @@index([leaseEndsAt])
+}
+
+model HouseholdMember {
+  id               String                @id @default(cuid())
+  householdId      String
+  household        Household             @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  relationship     HouseholdRelationship  @default(OWNER)
+  isPrimaryContact Boolean               @default(false)
+  joinedAt         DateTime              @default(now())
+  leftAt           DateTime?
+
+  @@unique([householdId, userId])
+}
+
+model HouseholdMembershipHistory {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  userId      String?
+  userLabel   String?
+  action      String // JOINED | LEFT | CHANGED
+  detail      String?
+  changedById String?
+  at          DateTime  @default(now())
+
+  @@index([householdId, at])
+}
+
+model RegistrationRequest {
+  id           String                @id @default(cuid())
+  userId       String                @unique
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  houseNumber  String
+  floor        String?
+  relationship HouseholdRelationship  @default(OWNER)
+  notes        String?
+  inviteCodeId String?
+  matchedResidentListEntryId String?
+  status       AccountStatus          @default(PENDING_APPROVAL)
+  decidedById  String?
+  decidedAt    DateTime?
+  decisionNote String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  approvals    ApprovalHistory[]
+
+  @@index([status, createdAt])
+}
+
+model ApprovalHistory {
+  id        String             @id @default(cuid())
+  requestId String
+  request   RegistrationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  action    RegistrationAction
+  byId      String?
+  note      String?
+  at        DateTime           @default(now())
+}
+
+model InviteCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  houseNumber String?
+  floor       String?
+  active      Boolean   @default(true)
+  maxUses     Int       @default(10)
+  uses        Int       @default(0)
+  createdById String?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model ResidentListEntry {
+  id          String   @id @default(cuid())
+  name        String?
+  phone       String?
+  houseNumber String
+  floor       String?
+  matched     Boolean  @default(false)
+  importedAt  DateTime @default(now())
+}
+
+model DataDeletionRequest {
+  id          String            @id @default(cuid())
+  userId      String
+  kind        DataRequestKind
+  status      DataRequestStatus @default(PENDING)
+  handledById String?
+  handledAt   DateTime?
+  note        String?
+  createdAt   DateTime            @default(now())
+
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Community: posts, comments, reactions, bookmarks, polls
+// ---------------------------------------------------------------------------
+
+model PostCategory {
+  id        String         @id @default(cuid())
+  key       String         @unique
+  nameEn    String
+  nameHi    String
+  sortOrder Int            @default(0)
+  active    Boolean        @default(true)
+  posts     CommunityPost[]
+}
+
+model CommunityPost {
+  id           String        @id @default(cuid())
+  seedKey      String?       @unique
+  authorId     String
+  author       User          @relation(fields: [authorId], references: [id])
+  categoryId   String?
+  category     PostCategory? @relation(fields: [categoryId], references: [id])
+  title        String
+  body         String
+  status       ContentStatus @default(PUBLISHED)
+  hiddenReason String?
+  lockedAt     DateTime?
+  isAiFlagged  Boolean       @default(false)
+  aiFlagReason String?
+  pinnedAt     DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  comments     Comment[]
+  reactions    Reaction[]
+  bookmarks    Bookmark[]
+  poll         Poll?
+  chunks       PostChunk[]
+
+  @@index([status, createdAt])
+  @@index([categoryId, status])
+  @@index([authorId, createdAt])
+}
+
+model Comment {
+  id           String        @id @default(cuid())
+  postId       String
+  post         CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User          @relation(fields: [authorId], references: [id])
+  parentId     String?
+  parent       Comment?      @relation("CommentThread", fields: [parentId], references: [id])
+  replies      Comment[]     @relation("CommentThread")
+  body         String
+  status       ContentStatus @default(PUBLISHED)
+  hiddenReason String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  reactions    Reaction[]
+
+  @@index([postId, createdAt])
+}
+
+model Reaction {
+  id        String        @id @default(cuid())
+  userId    String
+  kind      String        @default("like")
+  postId    String?
+  post      CommunityPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment?      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, postId, kind])
+  @@index([postId])
+}
+
+model Bookmark {
+  id        String        @id @default(cuid())
+  userId    String
+  postId    String
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, postId])
+}
+
+model Poll {
+  id              String                @id @default(cuid())
+  seedKey         String?               @unique
+  postId          String?               @unique
+  post            CommunityPost?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdById     String
+  title           String
+  description     String?
+  selection       PollSelection         @default(SINGLE)
+  counting        PollCounting          @default(PER_PERSON)
+  type            PollType              @default(STANDARD)
+  isAnonymous     Boolean               @default(false)
+  isCommitteeOnly Boolean               @default(false)
+  showResults     PollResultsVisibility @default(AFTER_CLOSE)
+  quorum          Int?
+  status          PollStatus            @default(OPEN)
+  deadline        DateTime?
+  closedAt        DateTime?
+  decisionOutcome String?
+  createdAt       DateTime              @default(now())
+  options         PollOption[]
+  participations  PollParticipation[]
+  votes           PollVote[]
+
+  @@index([status, deadline])
+}
+
+model PollOption {
+  id        String     @id @default(cuid())
+  pollId    String
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  text      String
+  sortOrder Int        @default(0)
+  votes     PollVote[]
+}
+
+model PollParticipation {
+  id          String   @id @default(cuid())
+  pollId      String
+  poll        Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  userId      String
+  householdId String?
+  votedAt     DateTime @default(now())
+
+  @@unique([pollId, userId])
+}
+
+model PollVote {
+  id       String     @id @default(cuid())
+  pollId   String
+  poll     Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId String
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  castAt   DateTime   @default(now())
+
+  @@index([pollId, optionId])
+}
+
+model ContentReport {
+  id           String           @id @default(cuid())
+  reporterId   String
+  targetType   ReportTargetType
+  targetId     String
+  reason       ReportReason
+  note         String?
+  status       ReportStatus     @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime         @default(now())
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+}
+
+model ModerationAction {
+  id         String              @id @default(cuid())
+  targetType String
+  targetId   String
+  action     ModerationActionType
+  byId       String
+  reason     String
+  detail     String?
+  createdAt  DateTime            @default(now())
+
+  @@index([targetType, targetId])
+}
+
+// ---------------------------------------------------------------------------
+// Announcements and official notices
+// ---------------------------------------------------------------------------
+
+model AnnouncementCategory {
+  id           String        @id @default(cuid())
+  key          String        @unique
+  nameEn       String
+  nameHi       String
+  sortOrder    Int           @default(0)
+  active       Boolean       @default(true)
+  announcements Announcement[]
+}
+
+model Announcement {
+  id                      String              @id @default(cuid())
+  seedKey                 String?             @unique
+  authorId                String
+  author                  User                @relation("AnnouncementAuthor", fields: [authorId], references: [id])
+  categoryId              String?
+  category                AnnouncementCategory? @relation(fields: [categoryId], references: [id])
+  title                   String
+  body                    String
+  status                  AnnouncementStatus  @default(DRAFT)
+  isCritical              Boolean             @default(false)
+  pinnedAt                DateTime?
+  publishedAt             DateTime?
+  scheduledFor            DateTime?
+  expiresAt               DateTime?
+  requiresAcknowledgement Boolean             @default(false)
+  acknowledgementDeadline DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  versions                AnnouncementVersion[]
+  audiences               AnnouncementAudience[]
+  reads                   AnnouncementRead[]
+  acknowledgements        AnnouncementAcknowledgement[]
+
+  @@index([status, publishedAt])
+  @@index([isCritical, status])
+}
+
+model AnnouncementVersion {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  version        Int
+  title          String
+  body           String
+  editedById     String?
+  createdAt      DateTime     @default(now())
+
+  @@unique([announcementId, version])
+}
+
+model AnnouncementAudience {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  audienceType   AudienceType
+  householdId    String?
+  household      Household?   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  roleKey        String?
+
+  @@index([announcementId])
+  @@index([householdId])
+}
+
+model AnnouncementRead {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+}
+
+model AnnouncementAcknowledgement {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  householdId    String?
+  acknowledgedAt DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+}
+
+// ---------------------------------------------------------------------------
+// Issues and complaints
+// ---------------------------------------------------------------------------
+
+model ComplaintCategory {
+  id                    String      @id @default(cuid())
+  key                   String      @unique
+  nameEn                String
+  nameHi                String
+  defaultResolutionHours Int         @default(72)
+  sortOrder             Int         @default(0)
+  active                Boolean     @default(true)
+  complaints            Complaint[]
+}
+
+model ComplaintLocation {
+  id        String      @id @default(cuid())
+  key       String      @unique
+  nameEn    String
+  nameHi    String?
+  sortOrder Int         @default(0)
+  active    Boolean     @default(true)
+  complaints Complaint[]
+}
+
+model Complaint {
+  id                  String             @id @default(cuid())
+  seedKey             String?            @unique
+  reporterId          String
+  reporter            User               @relation("ComplaintReporter", fields: [reporterId], references: [id])
+  categoryId          String?
+  category            ComplaintCategory? @relation(fields: [categoryId], references: [id])
+  locationId          String?
+  location            ComplaintLocation? @relation(fields: [locationId], references: [id])
+  title               String
+  description         String
+  visibility          ComplaintVisibility @default(PRIVATE)
+  urgency             ComplaintUrgency    @default(MEDIUM)
+  priority            ComplaintPriority?
+  status              ComplaintStatus     @default(SUBMITTED)
+  involvesHouseholdId String?
+  involvesHousehold   Household?          @relation("ComplaintInvolves", fields: [involvesHouseholdId], references: [id])
+  involvesNote        String?
+  slaHours            Int                @default(72)
+  isOverdue           Boolean            @default(false)
+  requestedInfoAt     DateTime?
+  resolvedAt          DateTime?
+  closedAt            DateTime?
+  resolutionSummary   String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  updates             ComplaintUpdate[]
+  comments            ComplaintComment[]
+  assignments         ComplaintAssignment[]
+  followers           ComplaintFollow[]
+  parentLinks         ComplaintLink[]    @relation("ComplaintParent")
+  duplicateLinks      ComplaintLink[]    @relation("ComplaintChild")
+
+  @@index([status, createdAt])
+  @@index([visibility, status])
+  @@index([reporterId, createdAt])
+}
+
+model ComplaintUpdate {
+  id          String           @id @default(cuid())
+  complaintId String
+  complaint   Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  type        ComplaintUpdateType
+  byId        String?
+  byName      String?
+  system      Boolean          @default(false)
+  fromStatus  ComplaintStatus?
+  toStatus    ComplaintStatus?
+  fromValue   String?
+  toValue     String?
+  body        String?
+  createdAt   DateTime         @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+model ComplaintComment {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User      @relation("ComplaintComments", fields: [authorId], references: [id])
+  body        String
+  isInternal  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+model ComplaintAssignment {
+  id             String        @id @default(cuid())
+  complaintId    String
+  complaint      Complaint     @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  assigneeUserId String?
+  assignee       User?         @relation("ComplaintAssignee", fields: [assigneeUserId], references: [id])
+  contactId      String?
+  contact        UsefulContact? @relation(fields: [contactId], references: [id])
+  assignedById   String?
+  note           String?
+  active         Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+
+  @@index([complaintId])
+}
+
+model ComplaintFollow {
+  id         String    @id @default(cuid())
+  complaintId String
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId     String
+  supportedAt DateTime  @default(now())
+
+  @@unique([complaintId, userId])
+}
+
+model ComplaintLink {
+  id                  String    @id @default(cuid())
+  parentComplaintId   String
+  parentComplaint     Complaint @relation("ComplaintParent", fields: [parentComplaintId], references: [id], onDelete: Cascade)
+  duplicateComplaintId String   @unique
+  duplicateComplaint  Complaint @relation("ComplaintChild", fields: [duplicateComplaintId], references: [id], onDelete: Cascade)
+  linkedById          String?
+  createdAt           DateTime  @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Activities and community events
+// ---------------------------------------------------------------------------
+
+model ActivityCategory {
+  id        String      @id @default(cuid())
+  key       String      @unique
+  nameEn    String
+  nameHi    String
+  sortOrder Int         @default(0)
+  active    Boolean     @default(true)
+  activities Activity[]
+}
+
+model Activity {
+  id                  String            @id @default(cuid())
+  seedKey             String?           @unique
+  createdById         String
+  createdBy           User              @relation(fields: [createdById], references: [id])
+  categoryId          String?
+  category            ActivityCategory? @relation(fields: [categoryId], references: [id])
+  title               String
+  description         String
+  startsAt            DateTime
+  endsAt              DateTime?
+  location            String?
+  organizer           String?
+  participationInfo   String?
+  requiresRsvp        Boolean           @default(false)
+  requiresVolunteers  Boolean           @default(false)
+  status              ActivityStatus    @default(SCHEDULED)
+  summary             String?
+  suggestionId        String?           @unique
+  suggestion          ActivitySuggestion? @relation(fields: [suggestionId], references: [id])
+  cancelledReason     String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  registrations       ActivityRegistration[]
+  volunteerSlots      VolunteerSlot[]
+  volunteers          ActivityVolunteer[]
+
+  @@index([startsAt])
+  @@index([status, startsAt])
+}
+
+model ActivityRegistration {
+  id         String     @id @default(cuid())
+  activityId String
+  activity   Activity   @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId     String
+  status     RsvpStatus @default(GOING)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([activityId, userId])
+}
+
+model ActivitySuggestion {
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id])
+  title        String
+  description  String
+  categoryId   String?
+  proposedFor  DateTime?
+  status       SuggestionStatus  @default(PENDING)
+  reviewedById String?
+  reviewNote   String?
+  decidedAt    DateTime?
+  createdAt    DateTime          @default(now())
+  activity     Activity?
+
+  @@index([status, createdAt])
+}
+
+model VolunteerSlot {
+  id          String             @id @default(cuid())
+  activityId  String
+  activity    Activity            @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  capacity    Int                 @default(1)
+  volunteers  ActivityVolunteer[]
+}
+
+model ActivityVolunteer {
+  id         String         @id @default(cuid())
+  activityId String
+  activity   Activity       @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId     String
+  slotId     String?
+  slot       VolunteerSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  createdAt  DateTime       @default(now())
+
+  @@unique([activityId, userId])
+}
+
+model ParkSlotRequest {
+  id             String            @id @default(cuid())
+  requestedById   String
+  requestedBy     User              @relation(fields: [requestedById], references: [id])
+  date            DateTime          @db.Date
+  startTime       String
+  endTime         String
+  purpose         String
+  expectedGuests  Int?
+  status          ParkRequestStatus @default(PENDING)
+  reviewedById    String?
+  reviewNote      String?
+  reviewedAt      DateTime?
+  createdAt      DateTime           @default(now())
+
+  @@index([date])
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Neighbourhood board
+// ---------------------------------------------------------------------------
+
+model ListingCategory {
+  id        String             @id @default(cuid())
+  key       String             @unique
+  nameEn    String
+  nameHi    String
+  sortOrder Int                @default(0)
+  active    Boolean            @default(true)
+  listings  MarketplaceListing[]
+}
+
+model MarketplaceListing {
+  id             String           @id @default(cuid())
+  seedKey        String?          @unique
+  ownerId        String
+  owner          User             @relation(fields: [ownerId], references: [id])
+  categoryId     String?
+  category       ListingCategory? @relation(fields: [categoryId], references: [id])
+  type           ListingType
+  title          String
+  description    String
+  price          Int?
+  availableFrom  DateTime?
+  availableTo    DateTime?
+  contactSharing ContactSharing    @default(EVERYONE)
+  expiresAt      DateTime
+  status         ListingStatus    @default(ACTIVE)
+  hiddenReason   String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  responses      ListingResponse[]
+  saves          ListingSave[]
+
+  @@index([status, expiresAt])
+  @@index([type, status])
+  @@index([ownerId, createdAt])
+}
+
+model ListingResponse {
+  id              String            @id @default(cuid())
+  listingId       String
+  listing         MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId          String
+  body            String
+  contactApproved Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+
+  @@index([listingId])
+}
+
+model ListingSave {
+  id        String            @id @default(cuid())
+  userId    String
+  listingId String
+  listing   MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+
+  @@unique([userId, listingId])
+}
+
+// ---------------------------------------------------------------------------
+// Directory and useful information
+// ---------------------------------------------------------------------------
+
+model UsefulContact {
+  id            String               @id @default(cuid())
+  seedKey       String?              @unique
+  name          String
+  category      String
+  phone         String
+  notes         String?
+  trustLabel    TrustLabel           @default(COMMUNITY_LISTED)
+  status        ContactEntryStatus  @default(PUBLISHED)
+  suggestedById String?
+  reviewedById  String?
+  sortOrder     Int                  @default(0)
+  createdAt     DateTime             @default(now())
+  assignments   ComplaintAssignment[]
+
+  @@index([status, category])
+}
+
+model EmergencyNumber {
+  id          String  @id @default(cuid())
+  label       String
+  phone       String
+  description String?
+  sortOrder   Int     @default(0)
+  isNational  Boolean @default(true)
+}
+
+model EmergencyContact {
+  id          String    @id @default(cuid())
+  householdId String    @unique
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String
+  relation    String?
+  note        String?
+}
+
+// ---------------------------------------------------------------------------
+// Documents, files and embeddings
+// ---------------------------------------------------------------------------
+
+model DocumentCategory {
+  id        String     @id @default(cuid())
+  key       String     @unique
+  nameEn    String
+  nameHi    String
+  sortOrder Int        @default(0)
+  active    Boolean    @default(true)
+  documents Document[]
+}
+
+model Document {
+  id               String            @id @default(cuid())
+  seedKey          String?           @unique
+  title            String
+  description      String?
+  categoryId       String?
+  category         DocumentCategory? @relation(fields: [categoryId], references: [id])
+  visibility       DocumentVisibility @default(EVERYONE)
+  status           DocumentStatus     @default(PUBLISHED)
+  uploadedById     String?
+  currentVersionId String?           @unique
+  currentVersion   DocumentVersion?   @relation("CurrentDocumentVersion", fields: [currentVersionId], references: [id])
+  isSearchable     Boolean           @default(false)
+  searchNote       String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  versions         DocumentVersion[]  @relation("DocumentVersions")
+  chunks           DocumentChunk[]
+
+  @@index([status, visibility])
+}
+
+model DocumentVersion {
+  id          String        @id @default(cuid())
+  version     Int
+  documentId  String
+  document    Document      @relation("DocumentVersions", fields: [documentId], references: [id], onDelete: Cascade)
+  currentFor  Document[]    @relation("CurrentDocumentVersion")
+  fileId      String        @unique
+  file        FileObject    @relation("DocumentVersionFile", fields: [fileId], references: [id])
+  note        String?
+  createdById String?
+  createdAt   DateTime      @default(now())
+
+  @@unique([documentId, version])
+}
+
+// The embedding column is created via raw SQL in the migration (pgvector).
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime @default(now())
+
+  @@unique([documentId, chunkIndex])
+}
+
+model PostChunk {
+  id         String       @id @default(cuid())
+  postId     String
+  post       CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime     @default(now())
+
+  @@unique([postId, chunkIndex])
+}
+
+// Uploaded files. Metadata is separate from bytes so listing queries never
+// load file contents (BRD section 19.5).
+model FileObject {
+  id               String           @id @default(cuid())
+  uploaderId       String?
+  fileName         String      // original display name
+  storageName      String      @unique // generated; never user-supplied
+  mimeType         String
+  sizeBytes        Int
+  kind             FileKind
+  width            Int?
+  height           Int?
+  hasThumb         Boolean          @default(false)
+  sha256           String
+  linkType         FileLinkType?
+  linkId           String?
+  createdAt        DateTime          @default(now())
+  blob             FileBlob?
+  documentVersions DocumentVersion[] @relation("DocumentVersionFile")
+  profilePhotos    ResidentProfile[] @relation("ProfilePhoto")
+
+  @@index([linkType, linkId])
+}
+
+model FileBlob {
+  fileId String     @id // same id as the matching FileObject
+  file   FileObject @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  data   Bytes
+  thumb  Bytes?
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+model NotificationTypeRef {
+  id           String  @id @default(cuid())
+  key          String  @unique
+  nameEn       String
+  nameHi       String
+  defaultPush  Boolean @default(true)
+  defaultSms   Boolean @default(false)
+  defaultEmail Boolean @default(false)
+  isCritical   Boolean @default(false)
+  sortOrder    Int     @default(0)
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  typeKey    String
+  title      String
+  body       String?
+  link       String?
+  entityType String?
+  entityId   String?
+  dedupeKey  String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+}
+
+model NotificationPreference {
+  id      String  @id @default(cuid())
+  userId  String
+  typeKey String
+  push    Boolean @default(true)
+  sms     Boolean @default(false)
+  email   Boolean @default(false)
+
+  @@unique([userId, typeKey])
+}
+
+model PushSubscription {
+  id          String    @id @default(cuid())
+  userId      String
+  endpoint    String    @unique
+  p256dh      String
+  auth        String
+  createdAt   DateTime  @default(now())
+  lastErrorAt DateTime?
+  disabledAt  DateTime?
+}
+
+model DigestRun {
+  id          String      @id @default(cuid())
+  weekOf      DateTime
+  generatedAt DateTime    @default(now())
+  status      DigestStatus @default(DRAFT)
+  content     String?     // JSON payload
+  summaryText String?
+  reviewedById String?
+  sentAt      DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// AI (feature switches, interactions, usage)
+// ---------------------------------------------------------------------------
+
+// One row per capability key from the BRD AI capability matrix (section 14.7).
+model AIFeatureSetting {
+  id          String   @id @default(cuid())
+  featureKey  String   @unique
+  enabled     Boolean  @default(true)
+  meta        String?  // JSON string (e.g. embedding dimensions)
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+// Metadata only — prompt/response content is stored only when the Super
+// Admin switches on debug logging, with a short retention (section 14.9).
+model AIInteraction {
+  id             String   @id @default(cuid())
+  featureKey     String
+  userId         String?
+  ok             Boolean
+  latencyMs      Int
+  tokensIn       Int      @default(0)
+  tokensOut      Int      @default(0)
+  model          String?
+  action         String?
+  error          String?
+  debugPrompt    String?
+  debugResponse  String?
+  createdAt      DateTime @default(now())
+
+  @@index([featureKey, createdAt])
+}
+
+model AIUsage {
+  id        String   @id @default(cuid())
+  day       DateTime @db.Date
+  featureKey String
+  requests  Int      @default(0)
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  costUsd   Float    @default(0)
+
+  @@unique([day, featureKey])
+}
+
+// ---------------------------------------------------------------------------
+// System: community settings and audit log
+// ---------------------------------------------------------------------------
+
+// Single row (id = 1). One community per deployment; configuration lives in
+// the database, not in code (BRD decision D10).
+model CommunitySettings {
+  id                        Int      @id @default(1)
+  name                      String   @default("BlockCircle")
+  description               String?
+  contactEmail              String?
+  contactPhone              String?
+  unitFormat                UnitFormat @default(HOUSE_FLOOR)
+  registrationEnabled       Boolean  @default(true)
+  requireInvite             Boolean  @default(false)
+  moderationReportThreshold Int      @default(3)
+  smallGroupMinCount        Int      @default(3)
+  defaultSlaHours           Int      @default(72)
+  digestRequiresReview      Boolean  @default(true)
+  grievanceContact          String?
+  updatedAt                 DateTime @updatedAt
+  updatedById               String?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  byId       String?
+  byName     String?
+  targetType String?
+  targetId   String?
+  before     String?  // JSON snapshot
+  after      String?   // JSON snapshot
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}
+
+
+
+
+
+
+
+

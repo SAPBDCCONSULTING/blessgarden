@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "BlockCircle Community",
+  "short_name": "BlockCircle",
+  "description": "The private digital community for our residential block",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fafaf7",
+  "theme_color": "#2f6b4f",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

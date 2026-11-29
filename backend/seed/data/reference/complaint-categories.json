@@ -1,0 +1,11 @@
+[
+  { "key": "water-supply-plumbing", "nameEn": "Water Supply and Plumbing", "nameHi": "पानी और प्लंबिंग", "defaultResolutionHours": 24, "sortOrder": 1 },
+  { "key": "electricity-lighting", "nameEn": "Electricity and Lighting", "nameHi": "बिजली और लाइटिंग", "defaultResolutionHours": 24, "sortOrder": 2 },
+  { "key": "garbage-cleanliness", "nameEn": "Garbage and Cleanliness", "nameHi": "कचरा और सफ़ाई", "defaultResolutionHours": 48, "sortOrder": 3 },
+  { "key": "park-maintenance", "nameEn": "Park Maintenance", "nameHi": "पार्क रखरखाव", "defaultResolutionHours": 72, "sortOrder": 4 },
+  { "key": "road-common-areas", "nameEn": "Road and Common Areas", "nameHi": "सड़क और सामान्य क्षेत्र", "defaultResolutionHours": 72, "sortOrder": 5 },
+  { "key": "noise-disturbances", "nameEn": "Noise and Disturbances", "nameHi": "शोर और व्यवधान", "defaultResolutionHours": 48, "sortOrder": 6 },
+  { "key": "security-concerns", "nameEn": "Security Concerns", "nameHi": "सुरक्षा संबंधी चिंताएँ", "defaultResolutionHours": 12, "sortOrder": 7 },
+  { "key": "common-infrastructure", "nameEn": "Common Infrastructure", "nameHi": "सामान्य बुनियादी ढाँचा", "defaultResolutionHours": 72, "sortOrder": 8 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "defaultResolutionHours": 72, "sortOrder": 9 }
+]

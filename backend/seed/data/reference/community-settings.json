@@ -1,0 +1,12 @@
+{
+  "name": "Green Vistas Block",
+  "description": "Private digital community for our residential block",
+  "unitFormat": "HOUSE_FLOOR",
+  "registrationEnabled": true,
+  "requireInvite": false,
+  "moderationReportThreshold": 3,
+  "smallGroupMinCount": 3,
+  "defaultSlaHours": 72,
+  "digestRequiresReview": true,
+  "grievanceContact": "Committee grievance officer — meet at the clubhouse on the first Saturday of the month, or write to grievance@example.com"
+}

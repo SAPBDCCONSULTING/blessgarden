@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  /* Design tokens (BRD 18.2): warm background, charcoal text, muted green primary */
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f3ee;
+  --color-border: #e5e5e0;
+  --color-text: #1f2422;
+  --color-text-muted: #5b6360;
+  --color-text-faint: #8a918e;
+  --color-primary: #2f6b4f;
+  --color-primary-hover: #275a43;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e7f0eb;
+  --color-success: #2f7d55;
+  --color-warning: #a96710;
+  --color-danger: #b3403a;
+  --color-info: #2f5f8a;
+  --color-status-open: #b3403a;
+  --color-status-progress: #a96710;
+  --color-status-resolved: #2f7d55;
+  --color-status-closed: #5b6360;
+  --color-status-pending: #a96710;
+
+  /* Typography scale */
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.9rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.6rem;
+  --fs-3xl: 1.95rem;
+}
+
+html.large-text {
+  --fs-xs: 0.9rem;
+  --fs-sm: 1rem;
+  --fs-base: 1.15rem;
+  --fs-lg: 1.3rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 1.8rem;
+  --fs-3xl: 2.2rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  font-size: var(--fs-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* Focus visibility for accessibility (BRD 18.8) */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

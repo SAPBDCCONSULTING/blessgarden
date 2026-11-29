@@ -1,0 +1,12 @@
+[
+  { "key": "morning-walk", "nameEn": "Morning Walk", "nameHi": "सुबह की सैर", "sortOrder": 1 },
+  { "key": "evening-walk", "nameEn": "Evening Walk", "nameHi": "शाम की सैर", "sortOrder": 2 },
+  { "key": "yoga-fitness", "nameEn": "Yoga and Fitness", "nameHi": "योग और फ़िटनेस", "sortOrder": 3 },
+  { "key": "park-activities", "nameEn": "Park Activities", "nameHi": "पार्क गतिविधियाँ", "sortOrder": 4 },
+  { "key": "children-activities", "nameEn": "Children Activities", "nameHi": "बच्चों की गतिविधियाँ", "sortOrder": 5 },
+  { "key": "senior-citizen-activities", "nameEn": "Senior Citizen Activities", "nameHi": "वरिष्ठ नागरिक गतिविधियाँ", "sortOrder": 6 },
+  { "key": "festival-celebrations", "nameEn": "Festival Celebrations", "nameHi": "त्योहार उत्सव", "sortOrder": 7 },
+  { "key": "community-gathering", "nameEn": "Community Gathering", "nameHi": "सामुदायिक समागम", "sortOrder": 8 },
+  { "key": "park-improvement-initiatives", "nameEn": "Park Improvement Initiatives", "nameHi": "पार्क सुधार पहल", "sortOrder": 9 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 10 }
+]

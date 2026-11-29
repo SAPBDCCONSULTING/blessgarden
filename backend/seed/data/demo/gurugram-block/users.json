@@ -1,0 +1,15 @@
+[
+  { "seedKey": "u-superadmin-1", "fullName": "Rohan Mehta", "phone": "+919999000001", "role": "super_admin", "status": "ACTIVE" },
+  { "seedKey": "u-superadmin-2", "fullName": "Priya Malhotra", "phone": "+919999000002", "role": "super_admin", "status": "ACTIVE" },
+  { "seedKey": "u-president", "fullName": "Anil Sharma", "phone": "+919999000003", "role": "committee_admin", "status": "ACTIVE", "committeeDesignation": "President", "householdSeedKey": "h-c-14", "relationship": "OWNER", "isPrimaryContact": true },
+  { "seedKey": "u-secretary", "fullName": "Sunita Rao", "phone": "+919999000004", "role": "committee_admin", "status": "ACTIVE", "committeeDesignation": "Secretary", "householdSeedKey": "h-c-14-ff", "relationship": "OWNER", "isPrimaryContact": true },
+  { "seedKey": "u-moderator-1", "fullName": "Vikram Nair", "phone": "+919999000005", "role": "moderator", "status": "ACTIVE" },
+  { "seedKey": "u-moderator-2", "fullName": "Neha Verma", "phone": "+919999000006", "role": "moderator", "status": "ACTIVE", "language": "HI" },
+  { "seedKey": "u-owner", "fullName": "Kavita Iyer", "phone": "+919999000007", "role": "resident", "status": "ACTIVE", "householdSeedKey": "h-c-21", "relationship": "OWNER", "isPrimaryContact": true, "phoneVisibility": "HIDDEN", "intro": "Love gardening and morning walks.", "designation": "Owner" },
+  { "seedKey": "u-tenant", "fullName": "Arjun Gupta", "phone": "+919999000008", "role": "resident", "status": "ACTIVE", "householdSeedKey": "h-c-32", "relationship": "TENANT", "isPrimaryContact": true },
+  { "seedKey": "u-senior", "fullName": "Shanti Devi", "phone": "+919999000009", "role": "resident", "status": "ACTIVE", "language": "HI", "uiLargeText": true, "householdSeedKey": "h-c-45", "relationship": "OWNER", "isPrimaryContact": true },
+  { "seedKey": "u-applicant-1", "fullName": "Imran Khan", "phone": "+919999000010", "role": "resident", "status": "PENDING_APPROVAL" },
+  { "seedKey": "u-applicant-2", "fullName": "Fatima Sheikh", "phone": "+919999000011", "role": "resident", "status": "INFORMATION_REQUESTED" },
+  { "seedKey": "u-rejected", "fullName": "Rahul Singh", "phone": "+919999000012", "role": "resident", "status": "REJECTED" },
+  { "seedKey": "u-deactivated", "fullName": "Manish Joshi", "phone": "+919999000013", "role": "resident", "status": "DEACTIVATED", "householdSeedKey": "h-c-57", "relationship": "OWNER", "isPrimaryContact": true }
+]

@@ -1,0 +1,8 @@
+[
+  { "key": "furniture", "nameEn": "Furniture", "nameHi": "फ़र्नीचर", "sortOrder": 1 },
+  { "key": "electronics", "nameEn": "Electronics", "nameHi": "इलेक्ट्रॉनिक्स", "sortOrder": 2 },
+  { "key": "household", "nameEn": "Household", "nameHi": "घरेलू सामान", "sortOrder": 3 },
+  { "key": "books-toys", "nameEn": "Books and Toys", "nameHi": "किताबें और खिलौने", "sortOrder": 4 },
+  { "key": "services", "nameEn": "Services", "nameHi": "सेवाएँ", "sortOrder": 5 },
+  { "key": "other", "nameEn": "Other", "nameHi": "अन्य", "sortOrder": 6 }
+]
