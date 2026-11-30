@@ -18,7 +18,6 @@ export default function LoginPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const quickLoginEnabled = process.env.NODE_ENV !== 'production';
 
   const loadPersonas = async () => {
     try {
@@ -75,8 +74,7 @@ export default function LoginPage() {
           <Button className="mt-4 w-full" onClick={sendOtp} loading={busy}>{t('auth.sendOtp')}</Button>
         </Card>
 
-        {quickLoginEnabled && (
-          <>
+        <>
             <div className="text-center">
               <button onClick={loadPersonas} className="text-sm text-text-muted underline hover:text-primary">
                 {t('auth.quickLogin')}
@@ -102,8 +100,7 @@ export default function LoginPage() {
                 </div>
               </Card>
             )}
-          </>
-        )}
+        </>
       </div>
     </div>
   );
