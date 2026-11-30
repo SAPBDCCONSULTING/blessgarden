@@ -26,6 +26,11 @@
   --color-status-closed: #5b6360;
   --color-status-pending: #a96710;
 
+  --gradient-primary: linear-gradient(135deg, #2f6b4f 0%, #438a66 100%);
+  --gradient-hero: linear-gradient(135deg, #244f3c 0%, #3d7b5b 55%, #6aa380 100%);
+  --gradient-soft: linear-gradient(135deg, #ffffff 0%, #f3f7f4 100%);
+  --gradient-warm: linear-gradient(135deg, #fafaf7 0%, #eef4ef 100%);
+
   /* Typography scale */
   --fs-xs: 0.8rem;
   --fs-sm: 0.9rem;
@@ -55,6 +60,9 @@ body {
   padding: 0;
   margin: 0;
   background: var(--color-bg);
+  background-image: radial-gradient(80rem 40rem at 100% -10%, rgba(47, 107, 79, 0.055), transparent 60%),
+    radial-gradient(60rem 30rem at -10% 10%, rgba(169, 103, 16, 0.035), transparent 55%);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
   font-size: var(--fs-base);
@@ -73,4 +81,51 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-enter {
+  animation: toast-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

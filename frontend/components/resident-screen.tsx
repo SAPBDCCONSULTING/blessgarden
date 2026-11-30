@@ -8,9 +8,10 @@ import { ApiError, api, fileUrl, post, upload } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import { useAuth } from '@/lib/auth';
 import { toItems } from '@/lib/types';
-import { fmtDate, fmtDateTime } from '@/lib/utils';
+import { cn, fmtDate, fmtDateTime } from '@/lib/utils';
 import { Badge, Button, Card, EmptyState, Input, PageHeader, Select, Spinner, StatusBadge, Textarea } from '@/components/ui';
 import { ParkRequestForm } from '@/components/park-request-form';
+import { BellRing, CalendarDays, MapPin, MessageCircle, Sparkles, UploadCloud, X } from 'lucide-react';
 
 type Row = Record<string, any>;
 const LIST_TYPES = ['BUY','SELL','GIVE_AWAY','BORROW','LEND','LOOKING_FOR','HELP_NEEDED','HELP_OFFERED','SERVICE_RECOMMENDATION'];
@@ -21,8 +22,40 @@ function useRefresh() {
   return async (...paths: string[]) => { for (const path of paths) await query.invalidateQueries({ queryKey: [path] }); };
 }
 
-function Items({ items, render }: { items: Row[]; render: (item: Row) => React.ReactNode }) {
-  return items.length ? <div className="space-y-3">{items.map((item, index) => <div key={item.id ?? item.key ?? index}>{render(item)}</div>)}</div> : <EmptyState title="Nothing here yet." />;
+function Items({ items, render, grid = false, emptyTitle = 'Nothing here yet.', emptyDescription }: { items: Row[]; render: (item: Row) => React.ReactNode; grid?: boolean; emptyTitle?: string; emptyDescription?: string }) {
+  if (!items.length) return <EmptyState title={emptyTitle} description={emptyDescription} />;
+  const cls = grid ? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-3';
+  return <div className={cls}>{items.map((item, index) => <div key={item.id ?? item.key ?? index} className={grid ? 'min-w-0' : undefined}>{render(item)}</div>)}</div>;
+}
+
+function FileDropzone({ label, files, onChange }: { label: string; files: File[]; onChange: (files: File[]) => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div>
+      <span className="mb-1 block text-sm font-medium text-text-muted">{label}</span>
+      <label
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); onChange([...files, ...Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/'))]); }}
+        className={cn('flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-5 text-center text-sm transition', over ? 'border-primary bg-primary-soft text-primary' : 'border-border bg-gradient-warm text-text-muted hover:border-primary/40')}
+      >
+        <UploadCloud className="h-6 w-6 text-primary" aria-hidden="true" />
+        <span className="font-medium">Drop photos here or click to browse</span>
+        <span className="text-xs text-text-faint">PNG, JPG or WEBP · multiple files allowed</span>
+        <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => onChange([...files, ...Array.from(e.target.files ?? [])])} />
+      </label>
+      {files.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {files.map((file, i) => (
+            <li key={`${file.name}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs">
+              <span className="max-w-40 truncate">{file.name}</span>
+              <button type="button" onClick={() => onChange(files.filter((_, j) => j !== i))} aria-label={`Remove ${file.name}`} className="rounded p-0.5 text-text-muted hover:text-danger"><X className="h-3 w-3" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function ComplaintForm() {
@@ -47,7 +80,7 @@ function ComplaintForm() {
     <Select label="Location" value={locationKey} onChange={setLocation} options={toItems<any>(places.data).map((x) => ({ value: x.key, label: x.nameEn }))} />
     <Select label="Visibility" value={visibility} onChange={setVisibility} options={[{ value: 'PRIVATE', label: 'Private to committee' }, { value: 'COMMUNITY', label: 'Share as a community issue' }]} />
     <Select label="Urgency" value={urgency} onChange={setUrgency} options={['LOW','MEDIUM','HIGH'].map((x) => ({ value: x, label: x }))} />
-    <label className="block text-sm">Evidence photos (optional)<input className="mt-1 block min-h-11 w-full" type="file" accept="image/*" multiple onChange={(e)=>setFiles(Array.from(e.target.files??[]))}/></label>
+    <FileDropzone label="Evidence photos (optional)" files={files} onChange={setFiles} />
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}<Button type="submit" loading={busy}>Submit complaint</Button>
   </form></Card>;
 }
@@ -67,13 +100,73 @@ function ListingForm() {
   const [files,setFiles]=useState<File[]>([]); const [assisting,setAssisting]=useState(false);
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setError(''); try { const fileIds=[] as string[];for(const file of files){const uploaded=await upload<Row>('/api/v1/files/images',file);fileIds.push(uploaded.id);}const item = await post<Row>('/api/v1/listings', { title, description, type, categoryKey: categoryKey || undefined, price: price ? Number(price) : undefined, contactSharing, fileIds }); await refresh('/api/v1/listings'); router.push(`/board/${item.id}`); } catch (x) { setError(errorText(x)); } finally { setBusy(false); } };
-  return <Card><form onSubmit={submit} className="space-y-4"><Input label="Title" value={title} onChange={setTitle} required /><Select label="Type" value={type} onChange={setType} options={LIST_TYPES.map((x) => ({ value: x, label: x.replaceAll('_', ' ') }))} /><Select label="Category" value={categoryKey} onChange={setCategory} options={toItems<any>(cats.data).map((x) => ({ value: x.key, label: x.nameEn }))} /><Textarea label="Description" value={description} onChange={setDescription} required /><Button variant="secondary" disabled={assisting||!description.trim()} loading={assisting} onClick={async()=>{setAssisting(true);try{const result=await post<Row>('/api/v1/ai/listings/assist',{notes:description});if(result.title)setTitle(result.title);if(result.description)setDescription(result.description);if(result.type)setType(result.type);if(result.fallback)setError('AI suggestions are unavailable right now.');}catch(x){setError(errorText(x));}finally{setAssisting(false);}}}>Help me draft this listing</Button><Input label="Price (optional)" type="number" value={price} onChange={setPrice} /><Select label="Contact sharing" value={contactSharing} onChange={setSharing} options={[{ value: 'HIDDEN', label: 'Hidden until you approve a response' }, { value: 'APPROVED_RESPONDERS', label: 'Approved responders' }, { value: 'EVERYONE', label: 'Everyone' }]} /><label className="block text-sm">Photos (optional)<input className="mt-1 block min-h-11 w-full" type="file" accept="image/*" multiple onChange={(e)=>setFiles(Array.from(e.target.files??[]))}/></label>{error && <p role="alert" className="text-sm text-danger">{error}</p>}<Button type="submit" loading={busy}>Publish listing</Button></form></Card>;
+  return <Card><form onSubmit={submit} className="space-y-4"><Input label="Title" value={title} onChange={setTitle} required /><Select label="Type" value={type} onChange={setType} options={LIST_TYPES.map((x) => ({ value: x, label: x.replaceAll('_', ' ') }))} /><Select label="Category" value={categoryKey} onChange={setCategory} options={toItems<any>(cats.data).map((x) => ({ value: x.key, label: x.nameEn }))} /><Textarea label="Description" value={description} onChange={setDescription} required /><Button variant="secondary" disabled={assisting||!description.trim()} loading={assisting} onClick={async()=>{setAssisting(true);try{const result=await post<Row>('/api/v1/ai/listings/assist',{notes:description});if(result.title)setTitle(result.title);if(result.description)setDescription(result.description);if(result.type)setType(result.type);if(result.fallback)setError('AI suggestions are unavailable right now.');}catch(x){setError(errorText(x));}finally{setAssisting(false);}}}>Help me draft this listing</Button><Input label="Price (optional)" type="number" value={price} onChange={setPrice} /><Select label="Contact sharing" value={contactSharing} onChange={setSharing} options={[{ value: 'HIDDEN', label: 'Hidden until you approve a response' }, { value: 'APPROVED_RESPONDERS', label: 'Approved responders' }, { value: 'EVERYONE', label: 'Everyone' }]} /><FileDropzone label="Photos (optional)" files={files} onChange={setFiles} />{error && <p role="alert" className="text-sm text-danger">{error}</p>}<Button type="submit" loading={busy}>Publish listing</Button></form></Card>;
 }
 
 function AskAssistant() {
-  const { t } = useTranslation(); const [question, setQuestion] = useState(''); const [answer, setAnswer] = useState<Row | null>(null); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
-  const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setError(''); try { setAnswer(await post<Row>('/api/v1/ai/assistant/ask', { question })); } catch (x) { setError(errorText(x)); } finally { setBusy(false); } };
-  return <div className="space-y-4"><Card><form onSubmit={submit} className="space-y-3"><Textarea label={t('assistant.placeholder')} value={question} onChange={setQuestion} rows={4} /><Button type="submit" loading={busy}>{t('assistant.send')}</Button>{error && <p role="alert" className="text-danger">{error}</p>}</form></Card>{answer && <Card><p className="whitespace-pre-wrap">{answer.answer}</p>{answer.citations?.length > 0 && <div className="mt-4"><h2 className="font-medium">Sources</h2>{answer.citations.map((c: any, i: number) => <p key={i} className="mt-1 text-sm text-text-muted">{typeof c === 'string' ? c : c.title ?? c.source ?? JSON.stringify(c)}</p>)}</div>}</Card>}</div>;
+  const { t } = useTranslation();
+  const [question, setQuestion] = useState('');
+  const [thread, setThread] = useState<{ question: string; answer: Row }[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const suggestions = ['How do I report a maintenance issue?', 'When is the next community activity?', 'Where can I find the society rules?'];
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const asked = question.trim();
+    if (!asked) return;
+    setBusy(true); setError(''); setQuestion('');
+    try {
+      const answer = await post<Row>('/api/v1/ai/assistant/ask', { question: asked });
+      setThread((old) => [...old, { question: asked, answer }]);
+    } catch (x) { setError(errorText(x)); setQuestion(asked); } finally { setBusy(false); }
+  };
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="space-y-4">
+        <Card className="min-h-64">
+          {thread.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-primary text-on-primary shadow-primary"><Sparkles className="h-7 w-7" /></span>
+              <h2 className="mt-4 text-lg font-semibold">Ask BlockCircle Assistant</h2>
+              <p className="mt-1 max-w-sm text-sm text-text-muted">Get answers from community notices, documents and activities. Answers include their sources.</p>
+            </div>
+          ) : (
+            <div className="space-y-4" aria-live="polite">
+              {thread.map((turn, i) => (
+                <div key={i} className="space-y-2">
+                  <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-primary px-4 py-2.5 text-sm text-on-primary">{turn.question}</div>
+                  <Card tone="soft" className="max-w-[92%] rounded-2xl rounded-bl-sm">
+                    <p className="whitespace-pre-wrap text-sm">{turn.answer.answer ?? 'No answer available.'}</p>
+                    {turn.answer.citations?.length > 0 && (
+                      <div className="mt-3 border-t border-border pt-3">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-text-faint">Sources</p>
+                        {turn.answer.citations.map((c: any, j: number) => <p key={j} className="mt-1 text-xs text-text-muted">{typeof c === 'string' ? c : c.title ?? c.source ?? JSON.stringify(c)}</p>)}
+                      </div>
+                    )}
+                  </Card>
+                </div>
+              ))}
+              {busy && <div className="flex items-center gap-2 text-sm text-text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-primary" />Thinking…</div>}
+            </div>
+          )}
+        </Card>
+        <Card>
+          <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1"><Textarea label={t('assistant.placeholder')} value={question} onChange={setQuestion} rows={2} /></div>
+            <Button type="submit" loading={busy} disabled={!question.trim()} className="min-h-11"><MessageCircle className="h-4 w-4" />{t('assistant.send')}</Button>
+          </form>
+          {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+        </Card>
+      </div>
+      <Card tone="soft" className="h-fit">
+        <h2 className="font-semibold">Try asking</h2>
+        <div className="mt-3 space-y-2">
+          {suggestions.map((s) => <button key={s} onClick={() => setQuestion(s)} className="block w-full rounded-lg border border-border bg-surface p-3 text-left text-sm transition hover:border-primary/40 hover:bg-gradient-soft">{s}</button>)}
+        </div>
+        <p className="mt-4 text-xs text-text-faint">Answers are generated from verified community content only.</p>
+      </Card>
+    </div>
+  );
 }
 
 function ProfileEditor() {
@@ -103,7 +196,7 @@ function SessionsCard() {
 function DetailActions({ kind, item }: { kind: string; item: Row }) {
   const refresh = useRefresh(); const [text, setText] = useState(''); const [error, setError] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
   const act = async (url: string, payload?: unknown) => { setBusy(true); setError(''); try { await post(url, payload); setMessage('Saved.'); await refresh(`/api/v1/${kind}/${item.id}`, `/api/v1/${kind}/mine`, `/api/v1/${kind}/shared`); } catch (e) { setError(errorText(e)); } finally { setBusy(false); } };
-  if (kind === 'complaints') return <div className="space-y-3"><Card><h2 className="font-semibold">Updates</h2><div className="mt-3 space-y-2">{(item.updates ?? []).map((u: Row) => <div key={u.id} className="border-l-2 border-border pl-3"><p className="text-xs text-text-muted">{u.author?.fullName ?? u.type} · {fmtDateTime(u.createdAt)}</p><p>{u.body}</p></div>)}</div><div className="mt-4 space-y-2"><Textarea label="Add an update" value={text} onChange={setText} /><Button loading={busy} onClick={() => void act(`/api/v1/complaints/${item.id}/comments`, { body: text })}>Post update</Button><Button variant="secondary" disabled={busy} onClick={() => void act(`/api/v1/complaints/${item.id}/follow`)}>Follow / unfollow</Button></div></Card>{error && <p role="alert" className="text-sm text-danger">{error}</p>}{message && <p role="status" className="text-sm text-success">{message}</p>}</div>;
+  if (kind === 'complaints') return <div className="space-y-3"><Card><div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Updates</h2><span className="text-xs text-text-faint">Newest first</span></div><ol className="mt-4 space-y-4 border-l-2 border-primary/20 pl-5">{(item.updates ?? []).map((u: Row) => <li key={u.id} className="relative"><span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-surface" aria-hidden="true" /><p className="text-xs text-text-muted">{u.author?.fullName ?? u.type} · {fmtDateTime(u.createdAt)}</p><p className="mt-1 text-sm">{u.body}</p></li>)}</ol>{(item.updates ?? []).length === 0 && <p className="mt-3 text-sm text-text-muted">No updates yet. The committee will post progress here.</p>}<div className="mt-5 space-y-2 border-t border-border pt-4"><Textarea label="Add an update" value={text} onChange={setText} rows={3} /><div className="flex flex-wrap gap-2"><Button loading={busy} disabled={!text.trim()} onClick={() => void act(`/api/v1/complaints/${item.id}/comments`, { body: text })}>Post update</Button><Button variant="secondary" disabled={busy} onClick={() => void act(`/api/v1/complaints/${item.id}/follow`)}>Follow / unfollow</Button></div></div></Card>{error && <p role="alert" className="text-sm text-danger">{error}</p>}{message && <p role="status" className="text-sm text-success">{message}</p>}</div>;
   if (kind === 'activities') return <Card><p className="text-sm text-text-muted">{item.goingCount ?? 0} attending</p><div className="mt-3 flex flex-wrap gap-2"><Button loading={busy} onClick={() => void act(`/api/v1/activities/${item.id}/rsvp`, { going: item.myStatus !== 'GOING' })}>{item.myStatus === 'GOING' ? 'Cancel RSVP' : 'I’m going'}</Button>{(item.slotSignups ?? item.volunteerSlots ?? []).map((slot: Row) => <Button key={slot.id} variant="secondary" disabled={busy} onClick={() => void act(`/api/v1/activities/${item.id}/volunteer`, { slotId: item.myVolunteerSlotId === slot.id ? null : slot.id })}>{item.myVolunteerSlotId === slot.id ? 'Leave' : 'Volunteer'} · {slot.title} ({slot.taken ?? slot.volunteers?.length ?? 0}/{slot.capacity})</Button>)}</div>{error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}</Card>;
   if (kind === 'listings') return <Card><div className="flex flex-wrap gap-2"><Button loading={busy} variant="secondary" onClick={() => void act(`/api/v1/listings/${item.id}/save`)}>{item.saved ? 'Remove saved listing' : 'Save listing'}</Button><Button variant="secondary" onClick={async () => { const body = window.prompt('Write a response to the listing:'); if (body) await act(`/api/v1/listings/${item.id}/respond`, { body }); }}>Respond</Button>{item.owner?.phone && <a className="inline-flex min-h-11 items-center rounded-lg border border-border px-4" href={`tel:${item.owner.phone}`}>Call resident</a>}</div>{(item.responses ?? []).map((r: Row) => <p className="mt-3 border-t border-border pt-3" key={r.id}>{r.body}</p>)}{error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}</Card>;
   return null;
@@ -148,19 +241,148 @@ export function ResidentScreen() {
     </div>;
   }
 
-  if (section === 'directory') return <div><PageHeader title={t('directory.title')} action={child === 'contacts' ? <Button onClick={() => setTerm('suggest')}>Suggest a contact</Button> : undefined} /><div className="mb-4 flex flex-wrap gap-2"><Button variant={!child ? 'primary' : 'secondary'} href="/directory">Residents</Button><Button variant={child === 'contacts' ? 'primary' : 'secondary'} href="/directory/contacts">Useful contacts</Button><Button variant={child === 'emergency' ? 'primary' : 'secondary'} href="/directory/emergency">Emergency numbers</Button></div>{child === 'contacts' && <Input label="Search contacts" value={term === 'suggest' ? '' : term} onChange={setTerm} placeholder="Name, category or service" />}{child === 'contacts' && term === 'suggest' && <ContactSuggestion onDone={() => { setTerm(''); void query.refetch(); }} />}{items.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{items.map((x) => <Card key={x.id}><h2 className="font-semibold">{x.fullName ?? x.name ?? x.label}</h2><p className="text-sm text-text-muted">{x.houseLabel ?? x.category ?? x.description}</p>{x.trustLabel && <Badge text={String(x.trustLabel).replaceAll('_',' ')} />}{x.phone && <a className="mt-3 block min-h-11" href={`tel:${x.phone}`}>{x.phone}</a>}{x.email && <a className="block" href={`mailto:${x.email}`}>{x.email}</a>}{x.intro && <p className="mt-2 text-sm">{x.intro}</p>}</Card>)}</div> : <EmptyState title={t('common.empty')} />}</div>;
+  if (section === 'directory') return (
+    <div className="space-y-4">
+      <PageHeader title={t('directory.title')} description="Find residents, trusted contacts and emergency numbers." action={child === 'contacts' ? <Button onClick={() => setTerm('suggest')}>Suggest a contact</Button> : undefined} />
+      <div className="flex flex-wrap gap-2">
+        <Button variant={!child ? 'primary' : 'secondary'} href="/directory">Residents</Button>
+        <Button variant={child === 'contacts' ? 'primary' : 'secondary'} href="/directory/contacts">Useful contacts</Button>
+        <Button variant={child === 'emergency' ? 'primary' : 'secondary'} href="/directory/emergency">Emergency numbers</Button>
+      </div>
+      {child === 'contacts' && <Input label="Search contacts" value={term === 'suggest' ? '' : term} onChange={setTerm} placeholder="Name, category or service" />}
+      {child === 'contacts' && term === 'suggest' && <ContactSuggestion onDone={() => { setTerm(''); void query.refetch(); }} />}
+      <Items items={items} grid emptyTitle={t('common.empty')} emptyDescription="Try another search term." render={(x) => (
+        <Card interactive className="h-full">
+          <div className="flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-soft font-semibold text-primary">{(x.fullName ?? x.name ?? x.label ?? '?').charAt(0)}</span>
+            <div className="min-w-0">
+              <h2 className="font-semibold">{x.fullName ?? x.name ?? x.label}</h2>
+              <p className="text-sm text-text-muted">{x.houseLabel ?? x.category ?? x.description}</p>
+            </div>
+          </div>
+          {x.trustLabel && <div className="mt-3"><Badge text={String(x.trustLabel).replaceAll('_', ' ')} tone="success" /></div>}
+          {x.phone && <a className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary" href={`tel:${x.phone}`}>{x.phone}</a>}
+          {x.email && <a className="block break-all text-sm text-text-muted" href={`mailto:${x.email}`}>{x.email}</a>}
+          {x.intro && <p className="mt-2 line-clamp-3 text-sm">{x.intro}</p>}
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'notifications') return <div><PageHeader title={t('notifications.title')} action={<Button variant="secondary" href="/notifications/preferences">{t('notifications.preferences')}</Button>} /><PushMini /><Items items={items} render={(n) => <Card><div className="flex items-start justify-between gap-3"><div><h2 className="font-semibold">{n.title}</h2><p className="mt-1 text-sm text-text-muted">{n.body}</p><p className="mt-2 text-xs text-text-faint">{fmtDateTime(n.createdAt)}</p></div>{!n.readAt && <Button variant="secondary" onClick={async () => { await post('/api/v1/notifications/read', { ids: [n.id] }); await query.refetch(); }}>Mark read</Button>}</div></Card>} /></div>;
+  if (section === 'notifications') return (
+    <div className="space-y-4">
+      <PageHeader title={t('notifications.title')} description="Important updates from your community." action={<Button variant="secondary" href="/notifications/preferences">{t('notifications.preferences')}</Button>} />
+      <PushMini />
+      <Items items={items} emptyTitle="You're all caught up." emptyDescription="New notifications will appear here." render={(n) => (
+        <Card className={cn(!n.readAt && 'border-primary/30 bg-gradient-soft')}>
+          <div className="flex items-start gap-3">
+            <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', n.readAt ? 'bg-surface-2 text-text-muted' : 'bg-primary-soft text-primary')}><BellRing className="h-4 w-4" /></span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{n.title}</h2>{!n.readAt && <Badge text="New" />}</div>
+              <p className="mt-1 text-sm text-text-muted">{n.body}</p>
+              <p className="mt-2 text-xs text-text-faint">{fmtDateTime(n.createdAt)}</p>
+            </div>
+            {!n.readAt && <Button variant="ghost" onClick={async () => { await post('/api/v1/notifications/read', { ids: [n.id] }); await query.refetch(); }}>Mark read</Button>}
+          </div>
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'complaints') return <div><PageHeader title={t('complaints.title')} action={<Button href="/complaints/new">{t('complaints.new')}</Button>} /><div className="mb-4 flex gap-2"><Button variant={child === 'shared' ? 'primary' : 'secondary'} href="/complaints">My complaints</Button><Button variant={child === 'shared' ? 'secondary' : 'secondary'} href="/complaints/shared">Community issues</Button></div><Items items={items} render={(x) => <Card href={`/complaints/${x.id}`}><div className="flex justify-between gap-2"><h2 className="font-semibold">{x.title}</h2><StatusBadge status={x.status} /></div><p className="mt-1 text-sm text-text-muted">{x.category?.nameEn} · {x.location?.nameEn} · {fmtDate(x.createdAt)}</p><p className="mt-2 line-clamp-2">{x.description}</p></Card>} /></div>;
+  if (section === 'complaints') return (
+    <div className="space-y-4">
+      <PageHeader title={t('complaints.title')} description="Track the issues you reported or follow community issues." action={<Button href="/complaints/new">{t('complaints.new')}</Button>} />
+      <div className="flex flex-wrap gap-2">
+        <Button variant={child !== 'shared' ? 'primary' : 'secondary'} href="/complaints">My complaints</Button>
+        <Button variant={child === 'shared' ? 'primary' : 'secondary'} href="/complaints/shared">Community issues</Button>
+      </div>
+      <Items items={items} grid emptyTitle="No issues to show." emptyDescription="Report an issue or browse shared community issues." render={(x) => (
+        <Card href={`/complaints/${x.id}`} interactive className="h-full">
+          <div className="flex items-start justify-between gap-2"><h2 className="font-semibold">{x.title}</h2><StatusBadge status={x.status} /></div>
+          <p className="mt-2 text-sm text-text-muted">{x.category?.nameEn} · {x.location?.nameEn} · {fmtDate(x.createdAt)}</p>
+          <p className="mt-2 line-clamp-2 text-sm">{x.description}</p>
+          <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">View updates <MessageCircle className="h-4 w-4" /></p>
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'activities') return <div><PageHeader title={t('activities.title')} action={<Button href="/activities/new">{t('activities.suggest')}</Button>} /><div className="mb-4 flex flex-wrap gap-2"><Button variant="secondary" href="/activities">Upcoming events</Button><Button variant="secondary" href="/activities/suggestions">My suggestions</Button><Button variant="secondary" href="/activities/park">Park request</Button></div><Items items={items} render={(x) => <Card href={x.id?`/activities/${x.id}`:undefined}><div className="flex justify-between gap-2"><h2 className="font-semibold">{x.title ?? x.purpose}</h2>{x.status&&<StatusBadge status={x.status} />}</div><p className="mt-2 text-sm text-text-muted">{fmtDateTime(x.startsAt ?? x.date)} · {x.location ?? [x.startTime,x.endTime].filter(Boolean).join('–')}</p><p className="mt-2 line-clamp-3">{x.description}</p></Card>} /></div>;
+  if (section === 'activities') return (
+    <div className="space-y-4">
+      <PageHeader title={t('activities.title')} description="Upcoming events, your suggestions and park bookings." action={<Button href="/activities/new">{t('activities.suggest')}</Button>} />
+      <div className="flex flex-wrap gap-2">
+        <Button variant={!child ? 'primary' : 'secondary'} href="/activities">Upcoming events</Button>
+        <Button variant={child === 'mine' ? 'primary' : 'secondary'} href="/activities/mine">My RSVPs</Button>
+        <Button variant={child === 'suggestions' ? 'primary' : 'secondary'} href="/activities/suggestions">My suggestions</Button>
+        <Button variant={child === 'park' ? 'primary' : 'secondary'} href="/activities/park">Park request</Button>
+      </div>
+      <Items items={items} grid emptyTitle="Nothing scheduled yet." emptyDescription="New activities and suggestions will appear here." render={(x) => (
+        <Card href={x.id ? `/activities/${x.id}` : undefined} interactive className="h-full">
+          <div className="flex items-start justify-between gap-2">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><CalendarDays className="h-5 w-5" /></span>
+            {x.status && <StatusBadge status={x.status} />}
+          </div>
+          <h2 className="mt-3 font-semibold">{x.title ?? x.purpose}</h2>
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-text-muted"><CalendarDays className="h-4 w-4" />{fmtDateTime(x.startsAt ?? x.date)}</p>
+          {(x.location || x.startTime) && <p className="mt-1 flex items-center gap-1.5 text-sm text-text-muted"><MapPin className="h-4 w-4" />{x.location ?? [x.startTime, x.endTime].filter(Boolean).join('–')}</p>}
+          <p className="mt-2 line-clamp-3 text-sm">{x.description}</p>
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'board') return <div><PageHeader title={t('board.title')} action={<Button href="/board/new">{t('board.new')}</Button>} /><div className="mb-4 flex gap-2"><Button variant={child === 'mine' ? 'primary' : 'secondary'} href="/board">All listings</Button><Button variant={child === 'mine' ? 'primary' : 'secondary'} href="/board/mine">My listings</Button><Button variant={child === 'saved' ? 'primary' : 'secondary'} href="/board/saved">Saved</Button></div><Items items={items.map((x) => x.listing ?? x)} render={(x) => <Card href={`/board/${x.id}`}><div className="flex justify-between gap-3"><h2 className="font-semibold">{x.title}</h2><Badge text={String(x.type).replaceAll('_',' ')} /></div><p className="mt-1 text-sm text-text-muted">{x.owner?.fullName} · {fmtDate(x.createdAt)}</p><p className="mt-2 line-clamp-3">{x.description}</p>{x.price != null && <p className="mt-2 font-semibold">₹{x.price}</p>}</Card>} /></div>;
+  if (section === 'board') return (
+    <div className="space-y-4">
+      <PageHeader title={t('board.title')} description="Buy, sell, borrow and share with neighbours." action={<Button href="/board/new">{t('board.new')}</Button>} />
+      <div className="flex flex-wrap gap-2">
+        <Button variant={!child ? 'primary' : 'secondary'} href="/board">All listings</Button>
+        <Button variant={child === 'mine' ? 'primary' : 'secondary'} href="/board/mine">My listings</Button>
+        <Button variant={child === 'saved' ? 'primary' : 'secondary'} href="/board/saved">Saved</Button>
+      </div>
+      <Items items={items.map((x) => x.listing ?? x)} grid emptyTitle="No listings yet." emptyDescription="Be the first to post something on the community board." render={(x) => (
+        <Card href={`/board/${x.id}`} interactive className="h-full">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-semibold">{x.title}</h2>
+            <Badge text={String(x.type).replaceAll('_', ' ')} />
+          </div>
+          <p className="mt-1 text-sm text-text-muted">{x.owner?.fullName} · {fmtDate(x.createdAt)}</p>
+          <p className="mt-2 line-clamp-3 text-sm">{x.description}</p>
+          {x.price != null && <p className="mt-3 text-lg font-semibold text-primary">₹{x.price}</p>}
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'documents') return <div><PageHeader title={t('documents.title')} /><Items items={items} render={(x) => <Card href={`/documents/${x.id}`}><h2 className="font-semibold">{x.title}</h2><p className="mt-1 text-sm text-text-muted">{x.category?.nameEn} · {fmtDate(x.publishedAt ?? x.createdAt)}</p><p className="mt-2">{x.description}</p></Card>} /></div>;
+  if (section === 'documents') return (
+    <div className="space-y-4">
+      <PageHeader title={t('documents.title')} description="Society rules, minutes and official documents." />
+      <Items items={items} grid emptyTitle="No documents published." render={(x) => (
+        <Card href={`/documents/${x.id}`} interactive className="h-full">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-info/10 text-info"><UploadCloud className="h-5 w-5" /></span>
+          <h2 className="mt-3 font-semibold">{x.title}</h2>
+          <p className="mt-1 text-sm text-text-muted">{x.category?.nameEn} · {fmtDate(x.publishedAt ?? x.createdAt)}</p>
+          <p className="mt-2 line-clamp-3 text-sm">{x.description}</p>
+        </Card>
+      )} />
+    </div>
+  );
 
-  if (section === 'announcements') return <div><PageHeader title={t('announcements.title')} /><Items items={items} render={(x) => <Card href={`/announcements/${x.id}`} className={x.isCritical ? 'border-danger/40' : ''}><div className="flex items-center gap-2">{x.isCritical && <Badge tone="critical" text={t('announcements.critical')} />}{x.unread && <Badge text="Unread" />}</div><h2 className="mt-2 font-semibold">{x.title}</h2><p className="mt-1 line-clamp-3 text-sm text-text-muted">{x.body}</p><p className="mt-2 text-xs text-text-faint">{fmtDate(x.publishedAt)}</p></Card>} /></div>;
+  if (section === 'announcements') return (
+    <div className="space-y-4">
+      <PageHeader title={t('announcements.title')} description="Official notices from the committee." />
+      <Items items={items} grid emptyTitle="No announcements yet." render={(x) => (
+        <Card href={`/announcements/${x.id}`} interactive className={cn('h-full', x.isCritical && 'border-danger/40 bg-gradient-to-br from-danger/5 to-transparent')}>
+          <div className="flex flex-wrap items-center gap-2">
+            {x.isCritical && <Badge tone="critical" text={t('announcements.critical')} />}
+            {x.unread && <Badge text="Unread" tone="info" />}
+          </div>
+          <h2 className="mt-2 font-semibold">{x.title}</h2>
+          <p className="mt-1 line-clamp-3 text-sm text-text-muted">{x.body}</p>
+          <p className="mt-3 text-xs text-text-faint">{fmtDate(x.publishedAt)}</p>
+        </Card>
+      )} />
+    </div>
+  );
 
   return <><PageHeader title={section || 'BlockCircle'} /><Card><p>{error || 'This section is not available.'}</p></Card></>;
 }

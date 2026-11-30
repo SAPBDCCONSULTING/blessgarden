@@ -51,6 +51,14 @@ export default {
       boxShadow: {
         DEFAULT: '0 1px 3px rgba(20, 24, 22, 0.06), 0 1px 2px rgba(20, 24, 22, 0.04)',
         md: '0 4px 14px rgba(20, 24, 22, 0.08)',
+        lift: '0 10px 30px rgba(20, 24, 22, 0.10)',
+        primary: '0 8px 20px rgba(47, 107, 79, 0.22)',
+      },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-hero': 'var(--gradient-hero)',
+        'gradient-soft': 'var(--gradient-soft)',
+        'gradient-warm': 'var(--gradient-warm)',
       },
     },
   },

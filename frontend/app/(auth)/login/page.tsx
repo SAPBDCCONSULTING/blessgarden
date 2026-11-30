@@ -18,6 +18,7 @@ export default function LoginPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const quickLoginEnabled = process.env.NODE_ENV !== 'production';
 
   const loadPersonas = async () => {
     try {
@@ -58,44 +59,50 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-warm p-4">
       <LanguageSync />
-      <div className="w-full max-w-md space-y-4">
+      <div className="w-full max-w-md space-y-5">
         <div className="text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-primary text-2xl font-bold text-on-primary">B</span>
-          <h1 className="mt-3 text-2xl font-semibold">{t('auth.title')}</h1>
-          <p className="text-text-muted">{t('auth.subtitle')}</p>
-          <LanguagePicker />
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-primary text-2xl font-bold text-on-primary shadow-primary">B</span>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight">{t('auth.title')}</h1>
+          <p className="mt-1 text-sm text-text-muted">{t('auth.subtitle')}</p>
+          <div className="mt-3"><LanguagePicker /></div>
         </div>
 
-        <Card>
-          <Input label={t('auth.phoneLabel')} value={phone} onChange={setPhone} placeholder={t('auth.phoneHint')} type="tel" />
-          {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-          <Button className="mt-3 w-full" onClick={sendOtp} loading={busy}>{t('auth.sendOtp')}</Button>
+        <Card className="p-5 shadow-lift">
+          <Input label={t('auth.phoneLabel')} value={phone} onChange={setPhone} placeholder={t('auth.phoneHint')} type="tel" inputMode="tel" />
+          {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+          <Button className="mt-4 w-full" onClick={sendOtp} loading={busy}>{t('auth.sendOtp')}</Button>
         </Card>
 
-        <div className="text-center">
-          <button onClick={loadPersonas} className="text-sm text-text-muted underline">
-            {t('auth.quickLogin')}
-          </button>
-        </div>
-        {personas.length > 0 && (
-          <Card>
-            <div className="grid grid-cols-1 gap-1">
-              {personas.map((p) => (
-                <button
-                  key={p.seedKey}
-                  onClick={() => quickLogin(p.seedKey)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-surface-2"
-                >
-                  <span>
-                    <span className="block text-sm font-medium">{p.fullName}</span>
-                    <span className="block text-xs text-text-muted">{p.roles.join(', ')}{p.house ? ` · ${p.house}` : ''}</span>
-                  </span>
-                </button>
-              ))}
+        {quickLoginEnabled && (
+          <>
+            <div className="text-center">
+              <button onClick={loadPersonas} className="text-sm text-text-muted underline hover:text-primary">
+                {t('auth.quickLogin')}
+              </button>
+              <p className="mt-1 text-xs text-text-faint">{t('auth.demoOnly')}</p>
             </div>
-          </Card>
+            {personas.length > 0 && (
+              <Card className="p-2">
+                <div className="grid grid-cols-1 gap-1">
+                  {personas.map((p) => (
+                    <button
+                      key={p.seedKey}
+                      onClick={() => quickLogin(p.seedKey)}
+                      disabled={busy}
+                      className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-left transition hover:bg-gradient-soft disabled:opacity-50"
+                    >
+                      <span>
+                        <span className="block text-sm font-medium">{p.fullName}</span>
+                        <span className="block text-xs text-text-muted">{p.roles.join(', ')}{p.house ? ` · ${p.house}` : ''}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </Card>
+            )}
+          </>
         )}
       </div>
     </div>

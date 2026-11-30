@@ -24,6 +24,7 @@
     "delete": "हटाएँ",
     "edit": "संपादित करें",
     "search": "खोजें",
+    "searchCommunity": "समुदाय में खोजें",
     "viewAll": "सभी देखें",
     "noResults": "कोई परिणाम नहीं मिला।",
     "back": "वापस",
@@ -45,6 +46,7 @@
     "rejected": "आपका पंजीकरण स्वीकृत नहीं हुआ।",
     "inactive": "यह खाता साइन इन नहीं कर सकता।",
     "quickLogin": "या कोई डेमो व्यक्तित्व चुनें",
+    "demoOnly": "डेमो खाते · केवल डेवलपमेंट",
     "loggedOut": "आप साइन आउट हो गए हैं।"
   },
   "home": {
@@ -60,7 +62,15 @@
     "reportIssue": "समस्या दर्ज करें",
     "suggestActivity": "गतिविधि सुझाएँ",
     "browseBoard": "बोर्ड देखें",
-    "askAssistant": "सहायक से पूछें"
+    "askAssistant": "सहायक से पूछें",
+    "openAdmin": "एडमिन कार्यक्षेत्र खोलें",
+    "workspace": "आपका कार्यक्षेत्र",
+    "attention": "आज आपकी ध्यान देने योग्य चीज़ें।",
+    "myIssues": "मेरी समस्याएँ",
+    "myProfile": "मेरी प्रोफ़ाइल",
+    "documents": "दस्तावेज़",
+    "newListing": "नई सूची",
+    "seeAll": "सभी देखें"
   },
   "community": {
     "title": "समुदाय",
@@ -190,6 +200,13 @@
     "reject": "अस्वीकार करें",
     "requestInfo": "जानकारी माँगें",
     "pendingApprovals": "लंबित स्वीकृतियाँ",
-    "overdue": "देर से"
+    "overdue": "देर से",
+    "dataRequests": "डेटा अनुरोध",
+    "groupOverview": "सारांश",
+    "groupPeople": "लोग और मकान",
+    "groupOperations": "सामुदायिक कामकाज",
+    "groupInsights": "विश्लेषण और सिस्टम",
+    "filter": "रिकॉर्ड फ़िल्टर करें",
+    "atGlance": "समुदाय एक नज़र में"
   }
 }

@@ -24,6 +24,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "search": "Search",
+    "searchCommunity": "Search community",
     "viewAll": "View all",
     "noResults": "No results found.",
     "back": "Back",
@@ -45,6 +46,7 @@
     "rejected": "Your registration was not approved.",
     "inactive": "This account cannot sign in.",
     "quickLogin": "or pick a demo persona",
+    "demoOnly": "Demonstration accounts · development only",
     "loggedOut": "You have been signed out."
   },
   "home": {
@@ -60,7 +62,15 @@
     "reportIssue": "Report a problem",
     "suggestActivity": "Suggest an activity",
     "browseBoard": "Browse the board",
-    "askAssistant": "Ask the assistant"
+    "askAssistant": "Ask the assistant",
+    "openAdmin": "Open admin workspace",
+    "workspace": "Your workspace",
+    "attention": "Things that need your attention today.",
+    "myIssues": "My issues",
+    "myProfile": "My profile",
+    "documents": "Documents",
+    "newListing": "New listing",
+    "seeAll": "See all"
   },
   "community": {
     "title": "Community",
@@ -190,6 +200,13 @@
     "reject": "Reject",
     "requestInfo": "Request info",
     "pendingApprovals": "Pending approvals",
-    "overdue": "Overdue"
+    "overdue": "Overdue",
+    "dataRequests": "Data requests",
+    "groupOverview": "Overview",
+    "groupPeople": "People & homes",
+    "groupOperations": "Community operations",
+    "groupInsights": "Insights & system",
+    "filter": "Filter records",
+    "atGlance": "Community at a glance"
   }
 }
