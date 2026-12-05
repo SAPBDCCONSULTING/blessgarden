@@ -127,7 +127,7 @@ function AskAssistant() {
           {thread.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
               <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-primary text-on-primary shadow-primary"><Sparkles className="h-7 w-7" /></span>
-              <h2 className="mt-4 text-lg font-semibold">Ask BlockCircle Assistant</h2>
+              <h2 className="mt-4 text-lg font-semibold">Ask Blessed Garden Assistant</h2>
               <p className="mt-1 max-w-sm text-sm text-text-muted">Get answers from community notices, documents and activities. Answers include their sources.</p>
             </div>
           ) : (
@@ -384,7 +384,7 @@ export function ResidentScreen() {
     </div>
   );
 
-  return <><PageHeader title={section || 'BlockCircle'} /><Card><p>{error || 'This section is not available.'}</p></Card></>;
+  return <><PageHeader title={section || 'Blessed Garden'} /><Card><p>{error || 'This section is not available.'}</p></Card></>;
 }
 
 function ContactSuggestion({ onDone }: { onDone: () => void }) {

@@ -53,7 +53,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -bottom-20 left-10 h-52 w-52 rounded-full bg-white/5 blur-2xl" aria-hidden="true" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium uppercase tracking-widest text-white/70">{community.data?.name || 'BlockCircle'}</p>
+            <p className="text-xs font-medium uppercase tracking-widest text-white/70">{community.data?.name || 'Blessed Garden'}</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.welcome', { name: user?.fullName?.split(' ')[0] ?? '' })}</h1>
             <p className="mt-2 text-sm text-white/80">{t('home.intro', { community: community.data?.name ?? '' })}</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ export default function HomePage() {
       </section>
 
       <section>
-        <PageHeader title={t('home.quickActions')} description="The most common things residents do in BlockCircle." />
+        <PageHeader title={t('home.quickActions')} description="The most common things residents do in Blessed Garden." />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <ActionCard href="/community/new" icon={PlusCircle} label={t('home.createPost')} />
           <ActionCard href="/complaints/new" icon={AlertTriangle} label={t('home.reportIssue')} />

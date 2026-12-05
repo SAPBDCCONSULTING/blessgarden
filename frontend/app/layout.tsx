@@ -3,7 +3,7 @@ import { Providers } from './providers';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BlockCircle',
+  title: 'Blessed Garden',
   description: 'The private digital community for our residential block',
   manifest: '/manifest.webmanifest',
 };

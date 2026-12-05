@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/70 bg-surface md:flex">
         <Link href="/" className="flex items-center gap-3 px-5 py-5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-primary text-lg font-bold text-on-primary shadow-primary">B</span>
-          <span className="font-semibold tracking-tight">BlockCircle</span>
+          <span className="font-semibold tracking-tight">Blessed Garden</span>
         </Link>
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
           {NAV_GROUPS.map((group) => (
@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <Link href="/" className="flex items-center gap-2 font-semibold md:hidden">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-primary text-sm text-on-primary">B</span>
-              BlockCircle
+              Blessed Garden
             </Link>
             <form
               className="ml-2 hidden max-w-md flex-1 md:block"

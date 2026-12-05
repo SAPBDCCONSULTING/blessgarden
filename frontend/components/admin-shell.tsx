@@ -137,7 +137,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3 px-5 py-5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-primary text-lg font-bold text-on-primary shadow-primary">B</span>
           <div className="min-w-0">
-            <p className="font-semibold leading-tight">BlockCircle</p>
+            <p className="font-semibold leading-tight">Blessed Garden</p>
             <p className="text-xs text-text-muted">{t('nav.admin')}</p>
           </div>
         </div>

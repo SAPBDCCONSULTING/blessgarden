@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 
 test('login screen renders and exposes OTP access', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: /sign in to blockcircle/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /sign in to blessed garden/i })).toBeVisible();
   await expect(page.getByLabel(/mobile number/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /send otp/i })).toBeVisible();
   await page.getByRole('button', { name: 'हिन्दी' }).click();
-  await expect(page.getByRole('heading', { name: /blockcircle में साइन इन करें/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /blessed garden में साइन इन करें/i })).toBeVisible();
 });
 
 test('private route returns unauthenticated visitors to login', async ({ page }) => {
