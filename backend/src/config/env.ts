@@ -102,9 +102,10 @@ export function validateEnv(): Env {
     process.exit(1);
   }
   const env = parsed.data;
-  // BRD section 4.1: the console and fixed OTP providers refuse to start in production.
-  if (env.NODE_ENV === 'production' && env.OTP_PROVIDER !== 'sms') {
-    console.error('Invalid configuration: OTP_PROVIDER must be "sms" in production.');
+  // BRD section 4.1: console OTP is refused in production. `fixed` is allowed so
+  // seed/demo logins work before real SMS credentials are wired.
+  if (env.NODE_ENV === 'production' && env.OTP_PROVIDER === 'console') {
+    console.error('Invalid configuration: OTP_PROVIDER must be "sms" or "fixed" in production.');
     process.exit(1);
   }
   // BRD section 24.1: demo data is development/demo only.

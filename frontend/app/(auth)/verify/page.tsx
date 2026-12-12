@@ -53,15 +53,19 @@ function VerifyInner() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg p-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(47,107,255,0.22),transparent_42%),radial-gradient(circle_at_80%_10%,rgba(168,85,247,0.16),transparent_40%),radial-gradient(circle_at_70%_80%,rgba(34,211,238,0.14),transparent_45%)]"
+      />
       <LanguageSync />
-      <div className="w-full max-w-md space-y-4">
+      <div className="relative w-full max-w-md space-y-4">
         <div className="text-center">
-          <h1 className="text-2xl font-semibold">{t('auth.otpLabel')}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t('auth.otpLabel')}</h1>
           <p className="text-text-muted">{t('auth.otpHint', { phone })}</p>
           <LanguagePicker />
         </div>
-        <Card>
+        <Card className="shadow-lift">
           <Input label={t('auth.otpLabel')} value={code} onChange={setCode} placeholder="123456" inputMode="numeric" />
           {error && <p className="mt-2 text-sm text-danger">{error}</p>}
           <Button className="mt-3 w-full" onClick={submit} loading={busy}>{t('auth.verify')}</Button>

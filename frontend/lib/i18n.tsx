@@ -37,10 +37,28 @@ export function LanguagePicker() {
     window.localStorage.setItem('blockcircle-language', language);
     void activeI18n.changeLanguage(language);
   };
-  return <div className="flex justify-center gap-2 text-sm" aria-label="Language">
-    <button type="button" aria-pressed={activeI18n.language.startsWith('en')} className="min-h-11 rounded px-3 text-primary underline" onClick={() => setLanguage('en')}>English</button>
-    <button type="button" aria-pressed={activeI18n.language.startsWith('hi')} className="min-h-11 rounded px-3 text-primary underline" onClick={() => setLanguage('hi')}>हिन्दी</button>
-  </div>;
+  const en = activeI18n.language.startsWith('en');
+  const hi = activeI18n.language.startsWith('hi');
+  return (
+    <div className="inline-flex items-center gap-1 rounded-full border border-border bg-white/70 p-1 text-sm backdrop-blur" aria-label="Language">
+      <button
+        type="button"
+        aria-pressed={en}
+        className={`min-h-9 rounded-full px-3 font-semibold transition ${en ? 'bg-gradient-primary text-white shadow-primary' : 'text-text-muted hover:text-text'}`}
+        onClick={() => setLanguage('en')}
+      >
+        English
+      </button>
+      <button
+        type="button"
+        aria-pressed={hi}
+        className={`min-h-9 rounded-full px-3 font-semibold transition ${hi ? 'bg-gradient-primary text-white shadow-primary' : 'text-text-muted hover:text-text'}`}
+        onClick={() => setLanguage('hi')}
+      >
+        हिन्दी
+      </button>
+    </div>
+  );
 }
 
 export default i18n;

@@ -28,12 +28,13 @@ import {
   Menu,
   X,
   Bell,
+  LogOut,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
-import { RoleChip } from '@/components/role-chip';
+import { RoleChip, roleLabel } from '@/components/role-chip';
 
 type RoleKey = 'super' | 'committee' | 'moderator';
 type NavItem = { key: string; href: string; icon: LucideIcon; roles: RoleKey[] };
@@ -83,7 +84,7 @@ const ADMIN_GROUPS: { key: string; items: NavItem[] }[] = [
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -101,7 +102,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-warm">
         <div className="text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-gradient-primary text-2xl font-bold text-on-primary shadow-primary">B</div>
+          <div className="mx-auto mb-4 grid h-12 w-12 animate-pulse place-items-center rounded-2xl bg-gradient-primary text-2xl font-bold text-on-primary shadow-primary">B</div>
           <p className="text-sm text-text-muted">{t('common.loading')}</p>
         </div>
       </div>
@@ -116,68 +117,102 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const isVisible = (item: NavItem) => item.roles.some((role) => roles.includes(role));
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`));
 
-  const navLink = (item: NavItem, onClick?: () => void) => (
-    <Link
-      key={item.key}
-      href={item.href}
-      onClick={onClick}
-      className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-        isActive(item.href) ? 'bg-gradient-primary font-medium text-on-primary shadow-primary' : 'text-text-muted hover:bg-surface-2 hover:text-text',
-      )}
-    >
-      <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span className="truncate">{t(`admin.${item.key}`)}</span>
-    </Link>
-  );
+  const navLink = (item: NavItem, onClick?: () => void) => {
+    const active = isActive(item.href);
+    return (
+      <Link
+        key={item.key}
+        href={item.href}
+        onClick={onClick}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition',
+          active
+            ? 'bg-white text-navy shadow-[0_8px_20px_-12px_rgba(255,255,255,0.55)]'
+            : 'text-white/70 hover:bg-white/8 hover:text-white',
+        )}
+      >
+        <span
+          className={cn(
+            'grid h-7 w-7 shrink-0 place-items-center rounded-full transition',
+            active ? 'bg-gradient-primary text-white' : 'bg-white/8 text-white/70',
+          )}
+        >
+          <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        <span className="truncate">{t(`admin.${item.key}`)}</span>
+      </Link>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-bg md:flex">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/70 bg-surface md:flex">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-primary text-lg font-bold text-on-primary shadow-primary">B</span>
+    <div className="min-h-screen md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col self-start bg-navy px-3 py-5 text-white shadow-[12px_0_40px_-24px_rgba(15,23,42,0.55)] md:flex">
+        <div className="mb-5 flex items-center gap-2.5 px-2">
+          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-primary text-sm font-bold text-white shadow-primary">B</span>
           <div className="min-w-0">
-            <p className="font-semibold leading-tight">Blessed Garden</p>
-            <p className="text-xs text-text-muted">{t('nav.admin')}</p>
+            <p className="font-bold leading-tight text-white">Blessed Garden</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{t('nav.admin')}</p>
           </div>
         </div>
-        <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
-          {ADMIN_GROUPS.map((group) => {
-            const items = group.items.filter(isVisible);
-            if (!items.length) return null;
-            return (
-              <div key={group.key}>
-                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-text-faint">{t(`admin.${group.key}`)}</p>
-                <div className="space-y-0.5">{items.map((item) => navLink(item))}</div>
-              </div>
-            );
-          })}
+        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label="Admin navigation">
+          <div className="space-y-4">
+            {ADMIN_GROUPS.map((group) => {
+              const items = group.items.filter(isVisible);
+              if (!items.length) return null;
+              return (
+                <div key={group.key}>
+                  <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{t(`admin.${group.key}`)}</p>
+                  <div className="rounded-3xl bg-white/5 p-1.5 backdrop-blur-sm">
+                    <div className="flex flex-col gap-1">{items.map((item) => navLink(item))}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </nav>
-        <div className="space-y-1 border-t border-border p-3">
-          <Link href="/notifications" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-2"><Bell className="h-4 w-4" />{t('nav.notifications')}</Link>
-          <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-2"><ArrowLeft className="h-4 w-4" />{t('nav.home')}</Link>
-          <div className="px-3 pt-2"><RoleChip user={user} /></div>
+        <div className="mt-auto shrink-0 space-y-2 pt-4">
+          <Link href="/notifications" className="flex items-center gap-2.5 rounded-full px-3 py-2.5 text-sm font-semibold text-white/70 transition hover:bg-white/8 hover:text-white">
+            <Bell className="h-4 w-4" />{t('nav.notifications')}
+          </Link>
+          <Link href="/" className="flex items-center gap-2.5 rounded-full px-3 py-2.5 text-sm font-semibold text-white/70 transition hover:bg-white/8 hover:text-white">
+            <ArrowLeft className="h-4 w-4" />{t('nav.home')}
+          </Link>
+          <div className="rounded-3xl border border-white/10 bg-white/8 p-3 backdrop-blur-md">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">Signed in as</p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-primary text-sm font-semibold text-white">{user.fullName.slice(0, 2).toUpperCase()}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">{user.fullName}</p>
+                <p className="truncate text-[11px] text-white/50">{roleLabel(user)}</p>
+              </div>
+            </div>
+            <div className="mt-2"><RoleChip user={user} tone="muted" /></div>
+            <button onClick={() => void logout()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-primary px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110">
+              <LogOut className="h-3.5 w-3.5" />Sign out
+            </button>
+          </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 bg-surface/90 px-4 backdrop-blur-md md:hidden">
-          <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-text-muted hover:bg-surface-2" aria-label="Open admin menu"><Menu className="h-6 w-6" /></button>
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 bg-white/72 px-4 backdrop-blur-md md:hidden">
+          <button onClick={() => setOpen(true)} className="rounded-xl p-2 text-text-muted hover:bg-surface-2" aria-label="Open admin menu"><Menu className="h-6 w-6" /></button>
           <span className="font-semibold">{t('nav.admin')}</span>
           <div className="ml-auto"><RoleChip user={user} /></div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8">{children}</main>
+        <main className="app-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8">{children}</main>
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-black/40 md:hidden" onClick={() => setOpen(false)} role="presentation">
-          <div className="flex h-full w-72 flex-col overflow-y-auto bg-gradient-warm p-4 shadow-lift" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-navy/50 md:hidden" onClick={() => setOpen(false)} role="presentation">
+          <div className="flex h-full w-72 flex-col overflow-y-auto bg-navy p-4 text-white shadow-lift" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <p className="font-semibold">{t('nav.admin')}</p>
-                <RoleChip user={user} />
+                <p className="text-[11px] text-white/50">{roleLabel(user)}</p>
               </div>
-              <button onClick={() => setOpen(false)} className="rounded p-1 text-text-muted hover:bg-surface-2" aria-label="Close admin menu"><X className="h-5 w-5" /></button>
+              <button onClick={() => setOpen(false)} className="rounded-lg p-1 text-white/70 hover:bg-white/10" aria-label="Close admin menu"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4">
               {ADMIN_GROUPS.map((group) => {
@@ -185,13 +220,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 if (!items.length) return null;
                 return (
                   <div key={group.key}>
-                    <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-text-faint">{t(`admin.${group.key}`)}</p>
-                    <div className="space-y-0.5">{items.map((item) => navLink(item, () => setOpen(false)))}</div>
+                    <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{t(`admin.${group.key}`)}</p>
+                    <div className="rounded-3xl bg-white/5 p-1.5">
+                      <div className="space-y-1">{items.map((item) => navLink(item, () => setOpen(false)))}</div>
+                    </div>
                   </div>
                 );
               })}
-              <div className="space-y-1 border-t border-border pt-3">
-                <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-2"><ArrowLeft className="h-4 w-4" />{t('nav.home')}</Link>
+              <div className="space-y-1 border-t border-white/10 pt-3">
+                <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-full px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/8"><ArrowLeft className="h-4 w-4" />{t('nav.home')}</Link>
               </div>
             </div>
           </div>
