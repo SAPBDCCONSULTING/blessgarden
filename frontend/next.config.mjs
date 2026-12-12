@@ -6,9 +6,13 @@ const nextConfig = {
   poweredByHeader: false,
   output: 'standalone',
   async rewrites() {
-    // In development the frontend proxies /api and /health to the backend so
-    // cookies are same-origin and CORS is never needed. In production the
-    // nginx container does the same.
+    // On Vercel, top-level service rewrites in vercel.json send /api and
+    // /health to the Nest backend. Skip Next's proxy there so requests are
+    // not double-routed. Locally (next dev / Docker), keep same-origin
+    // proxying so the browser can use credentials: include without CORS.
+    if (process.env.VERCEL) {
+      return [];
+    }
     return [
       { source: '/api/:path*', destination: `${backend}/api/:path*` },
       { source: '/health/:path*', destination: `${backend}/health/:path*` },

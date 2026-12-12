@@ -8,6 +8,7 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { SessionAuthGuard, PermissionsGuard } from './common/security/guards';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { makeOriginCheckMiddleware } from './common/middleware/origin-check.middleware';
+import { configuredOrigins } from './common/allowed-origins';
 
 import { env } from './config/env';
 
@@ -88,14 +89,8 @@ import { AdminModule } from './modules/admin/admin.module';
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(RequestIdMiddleware).forRoutes('*');
-    // CSRF: origins allowed to make state-changing requests.
-    const allowed = [
-      ...env().CORS_ORIGIN.split(','),
-      env().APP_URL,
-      env().API_URL,
-    ]
-      .map((o) => o.trim())
-      .filter(Boolean);
+    // CSRF: origins allowed to make state-changing requests (incl. Vercel URLs).
+    const allowed = configuredOrigins(env().CORS_ORIGIN, env().APP_URL, env().API_URL);
     consumer.apply(makeOriginCheckMiddleware(allowed)).forRoutes('*');
   }
 }

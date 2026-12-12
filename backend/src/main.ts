@@ -10,6 +10,7 @@ import { PrismaClient } from '@prisma/client';
 
 import { loadEnvFiles, env, validateEnv, isProduction } from './config/env';
 import { logger, setLogThreshold } from './common/logger';
+import { configuredOrigins } from './common/allowed-origins';
 import { AppModule } from './app.module';
 
 /**
@@ -127,13 +128,17 @@ async function bootstrap() {
   logger.info('startup', { step: 'nest-app-created' });
   app.setGlobalPrefix('api/v1', { exclude: ['health/(.*)'] });
   app.use(helmet());
-  const allowedOrigins = [
-    ...env().CORS_ORIGIN.split(','),
-    env().APP_URL,
-    env().API_URL,
-  ];
+  const allowedOrigins = new Set(
+    configuredOrigins(env().CORS_ORIGIN, env().APP_URL, env().API_URL),
+  );
   app.enableCors({
-    origin: allowedOrigins.map((o) => o.trim()).filter(Boolean),
+    origin: (requestOrigin, callback) => {
+      if (!requestOrigin || allowedOrigins.has(requestOrigin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
