@@ -35,3 +35,4 @@ playwright-report/
 # unused source (superseded components)
 frontend/components/feature-workspace.tsx
 frontend/components/ui-extra.tsx
+.vercel
