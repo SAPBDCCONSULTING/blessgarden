@@ -27,6 +27,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refresh = async () => {
     try {
       const me = await api<Me>('/api/v1/auth/me');
+      // Guard against HTML/empty proxies that used to yield a truthy `{}` and
+      // crash the shell on `user.permissions.includes(...)`.
+      if (!me?.id || !Array.isArray(me.permissions)) {
+        setUser(null);
+        return null;
+      }
       setUser(me);
       return me;
     } catch {
@@ -59,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       can: (permission: string) => {
         if (!user) return false;
         if (user.isSuperAdmin) return true;
-        return user.permissions.includes(permission);
+        return user.permissions?.includes(permission) ?? false;
       },
     }),
     [user, loading],

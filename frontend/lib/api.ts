@@ -21,6 +21,15 @@ export class ApiError extends Error {
   }
 }
 
+function parseJson(text: string): unknown {
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export async function api<T = unknown>(path: string, init?: RequestInit): Promise<T> {
   const isForm = init?.body instanceof FormData;
   const res = await fetch(`${BASE}${path}`, {
@@ -33,11 +42,17 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
   });
 
   const text = await res.text();
-  let body: unknown = {};
-  try {
-    body = text ? JSON.parse(text) : {};
-  } catch {
-    body = {};
+  const contentType = res.headers.get('content-type') ?? '';
+  const body = parseJson(text);
+
+  // HTML (or other non-JSON) 200s happen when /api is swallowed by the Next
+  // catch-all instead of Nest — treat as failure so auth never gets `{}`.
+  if (body === null || (res.ok && text && !contentType.includes('application/json') && !contentType.includes('+json'))) {
+    throw new ApiError(
+      'INVALID_RESPONSE',
+      'API returned a non-JSON response. The backend route is misconfigured.',
+      res.status || 502,
+    );
   }
 
   if (!res.ok) {

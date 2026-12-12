@@ -9,7 +9,15 @@
     "frontend": {
       "root": "frontend",
       "framework": "nextjs",
-      "installCommand": "cd .. && npm install"
+      "installCommand": "cd .. && npm install",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "backend",
+          "format": "url",
+          "env": "BACKEND_URL"
+        }
+      ]
     }
   },
   "rewrites": [
