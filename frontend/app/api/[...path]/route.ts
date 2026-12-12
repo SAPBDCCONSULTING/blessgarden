@@ -34,8 +34,11 @@ async function proxy(req: NextRequest, path: string[]) {
   if (contentType) headers.set('content-type', contentType);
   const accept = req.headers.get('accept');
   if (accept) headers.set('accept', accept);
-  const origin = req.headers.get('origin');
-  if (origin) headers.set('origin', origin);
+  // Browser→Next is already same-origin. Do not forward Origin to Nest: the
+  // upstream Host is the internal service URL, so Origin≠Host trips CSRF.
+  const publicHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+  if (publicHost) headers.set('x-forwarded-host', publicHost);
+  headers.set('x-forwarded-proto', req.headers.get('x-forwarded-proto') || 'https');
 
   const init: RequestInit = {
     method: req.method,

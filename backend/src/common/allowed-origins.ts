@@ -39,6 +39,17 @@ export function isSameDeploymentOrigin(origin: string, hostHeader: string | unde
   }
 }
 
+/** On Vercel, allow any *.vercel.app Origin (previews + production aliases). */
+export function isVercelAppOrigin(origin: string): boolean {
+  if (!process.env.VERCEL) return false;
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return host === 'vercel.app' || host.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+}
+
 export function isAllowedOrigin(
   origin: string | undefined,
   allowed: Iterable<string>,
@@ -47,5 +58,6 @@ export function isAllowedOrigin(
   if (!origin) return true;
   const set = allowed instanceof Set ? allowed : new Set(allowed);
   if (set.has(origin)) return true;
-  return isSameDeploymentOrigin(origin, hostHeader);
+  if (isSameDeploymentOrigin(origin, hostHeader)) return true;
+  return isVercelAppOrigin(origin);
 }
