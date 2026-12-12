@@ -10,7 +10,7 @@ import { PrismaClient } from '@prisma/client';
 
 import { loadEnvFiles, env, validateEnv, isProduction } from './config/env';
 import { logger, setLogThreshold } from './common/logger';
-import { configuredOrigins } from './common/allowed-origins';
+import { configuredOrigins, isAllowedOrigin } from './common/allowed-origins';
 import { AppModule } from './app.module';
 
 /**
@@ -133,7 +133,7 @@ async function bootstrap() {
   );
   app.enableCors({
     origin: (requestOrigin, callback) => {
-      if (!requestOrigin || allowedOrigins.has(requestOrigin)) {
+      if (isAllowedOrigin(requestOrigin, allowedOrigins)) {
         callback(null, true);
         return;
       }

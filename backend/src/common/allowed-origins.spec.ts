@@ -40,4 +40,13 @@ describe('allowed-origins', () => {
     expect(isAllowedOrigin('https://other.example', allowed, 'app.example')).toBe(false);
     expect(isAllowedOrigin('https://preview.vercel.app', allowed, 'preview.vercel.app')).toBe(true);
   });
+
+  it('allows *.vercel.app Origins when running on Vercel', () => {
+    const allowed = new Set(['http://localhost:8080']);
+    process.env.VERCEL = '1';
+    expect(isAllowedOrigin('https://bless-garden.vercel.app', allowed, 'backend.internal')).toBe(true);
+    expect(isAllowedOrigin('https://evil.example', allowed, 'backend.internal')).toBe(false);
+    delete process.env.VERCEL;
+    expect(isAllowedOrigin('https://bless-garden.vercel.app', allowed, 'backend.internal')).toBe(false);
+  });
 });
